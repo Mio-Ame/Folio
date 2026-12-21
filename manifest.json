@@ -1,0 +1,11 @@
+{
+  "display_name": "Folio · 书架",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "",
+  "author": "Folio",
+  "version": "0.1.0",
+  "hooks": { "disable": "disable", "delete": "disable", "enable": "activate" }
+}

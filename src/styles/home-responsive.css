@@ -1,0 +1,283 @@
+@media (max-width: 1150px) {
+  .fl-current {
+    padding: 20px 23px 24px;
+  }
+  .fl-numbers {
+    gap: 14px;
+  }
+  .fl-body .fl-numbers .fl-card {
+    gap: 10px;
+  }
+  .fl-panorama {
+    mask-image: linear-gradient(90deg, transparent 53%, black 93%);
+  }
+}
+@media (max-width: 740px) {
+  .fl-home {
+    gap: 13px;
+  }
+  .fl-current {
+    padding: 15px 16px 18px;
+  }
+  .fl-herotop {
+    margin-bottom: 14px;
+  }
+  .fl-herotop h2 {
+    font-size: 16px;
+    gap: 7px;
+  }
+  .fl-herotop h2 svg {
+    width: 20px;
+  }
+  .fl-stepper .fl-icon {
+    width: 29px;
+    height: 29px;
+  }
+  .fl-stepper {
+    gap: 7px;
+  }
+  .fl-story {
+    grid-template-columns: min(32%, 130px) 1fr;
+    column-gap: 15px;
+    row-gap: 13px;
+  }
+  .fl-story .fl-hardcover {
+    grid-row: 1/3;
+  }
+  .fl-body .fl-name {
+    font-size: 23px;
+  }
+  .fl-blurb {
+    align-self: end;
+  }
+  .fl-blurb p {
+    font-size: 13px;
+  }
+  .fl-blurb span {
+    display: block;
+    font-size: 0;
+  }
+  .fl-badges {
+    margin: 0;
+    gap: 4px 6px;
+    align-self: start;
+  }
+  .fl-badges span {
+    font-size: 11px;
+    padding: 3px 7px;
+    gap: 4px;
+  }
+  .fl-badges svg {
+    width: 13px;
+    height: 14px;
+  }
+  .fl-quote {
+    grid-column: 1/-1;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .fl-body .fl-story .fl-primary {
+    grid-column: 1/-1;
+    margin: 0;
+    padding: 9px 20px;
+    font-size: 14px;
+  }
+  .fl-panorama {
+    background-size: auto 54%;
+    mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
+    opacity: 0.43;
+  }
+  .fl-numbers {
+    gap: 9px;
+  }
+  .fl-body .fl-numbers .fl-card {
+    border-radius: 17px;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding: 13px 10px 16px;
+    gap: 3px;
+  }
+  .fl-statIcon {
+    width: auto;
+    height: 22px;
+    background: none;
+  }
+  .fl-statIcon svg {
+    width: 20px;
+  }
+  .fl-statText small {
+    font-size: 12px;
+  }
+  .fl-statText b {
+    font-size: 22px;
+    margin: 0;
+  }
+  .fl-statText {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .fl-progress {
+    position: absolute;
+    bottom: 9px;
+    margin: 0;
+    left: 11px;
+    width: calc(100% - 22px);
+    height: 3px;
+  }
+  .fl-home .fl-trend {
+    padding: 16px;
+  }
+  .fl-home .fl-trend h2 {
+    font-size: 16px;
+  }
+  .fl-plot {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .fl-bar {
+    width: 5vw;
+  }
+  .fl-home .fl-plot {
+    height: 94px;
+    margin: 28px 0;
+  }
+  .fl-trend .fl-muted {
+    font-size: 11px;
+    gap: 1px;
+  }
+  .fl-body .fl-annual {
+    min-height: 62px;
+    padding: 0 15px;
+    font-size: 15px;
+    gap: 10px;
+    background-size: cover;
+  }
+}
+@media (max-width: 355px) {
+  .fl-current {
+    padding: 12px;
+  }
+  .fl-story {
+    column-gap: 11px;
+    row-gap: 9px;
+  }
+  .fl-badges span {
+    font-size: 10px;
+  }
+  .fl-herotop h2 {
+    font-size: 15px;
+  }
+  .fl-statText small {
+    font-size: 11px;
+  }
+  .fl-statText b {
+    font-size: 19px;
+  }
+  .fl-trend .fl-muted {
+    font-size: 10px;
+  }
+  .fl-home .fl-trend h2 {
+    font-size: 14px;
+  }
+}
+.fl-halo {
+  opacity: 0.14;
+  filter: blur(54px) saturate(170%);
+  mask-image: linear-gradient(90deg, black 55%, transparent);
+}
+.fl-panorama {
+  mask-image:
+    linear-gradient(90deg, transparent 47%, black 94%),
+    linear-gradient(180deg, transparent, #000 16%);
+  mask-composite: intersect;
+}
+.fl-body .fl-annual {
+  padding-right: 54px;
+  background-size: 80% auto;
+  background-repeat: no-repeat;
+  background-position: right 47%;
+  background-color: #0c1b30;
+}
+.fl-annual svg:last-child {
+  margin-left: 0;
+}
+.fl-bar {
+  box-shadow:
+    inset 0 1px 1px #fff7,
+    inset 1px 0 1px #fff6,
+    0 2px 5px #5584a309;
+}
+#fl-poster {
+  width: 100%;
+  display: block;
+  border-radius: 18px;
+  margin: 0 auto 16px;
+  max-height: 58dvh;
+  object-fit: contain;
+}
+@media (max-width: 740px) {
+  .fl-panorama {
+    mask-image:
+      linear-gradient(90deg, transparent 34%, black 100%),
+      linear-gradient(180deg, transparent 46%, black 64%);
+  }
+  .fl-body .fl-annual {
+    background-size: 100% auto;
+    background-position: right 50%;
+    padding: 0 13px;
+    gap: 7px;
+    min-height: 55px;
+  }
+  .fl-annual svg:last-child {
+    display: none;
+  }
+  .fl-home {
+    gap: 12px;
+  }
+  .fl-body .fl-numbers .fl-card {
+    padding: 11px 9px 14px;
+    gap: 1px;
+  }
+  .fl-statText {
+    gap: 0;
+  }
+  .fl-progress {
+    bottom: 7px;
+  }
+  .fl-body .fl-home .fl-plot {
+    height: clamp(74px, calc(100dvh - 768px), 110px);
+    margin: 24px 0 22px;
+  }
+  .fl-home .fl-trend {
+    padding-block: 13px 16px;
+  }
+  .fl-current {
+    padding-block: 12px 14px;
+  }
+  .fl-story {
+    row-gap: 10px;
+  }
+  .fl-herotop {
+    margin-bottom: 11px;
+  }
+  .fl-stage:has(.fl-home) + .fl-float {
+    bottom: calc(105px + env(safe-area-inset-bottom));
+  }
+  .fl-stage:has(.fl-home):has(+ .fl-float) .fl-annual {
+    margin-right: 59px;
+  }
+}
+@media (max-width: 355px) {
+  .fl-body .fl-annual {
+    font-size: 13px;
+  }
+  .fl-annual svg:first-child {
+    width: 20px;
+  }
+}
+@media (max-width: 740px) and (min-height: 800px) {
+  .fl-stage:has(.fl-home) + .fl-float {
+    bottom: calc(126px + env(safe-area-inset-bottom));
+  }
+}

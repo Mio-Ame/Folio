@@ -1,0 +1,332 @@
+.fl-tabs {
+  display: flex;
+  gap: 26px;
+  white-space: nowrap;
+  color: var(--fl-sub);
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.fl-tabs button {
+  padding-bottom: 9px;
+  border-bottom: 3px solid transparent;
+}
+.fl-tabs .fl-on {
+  border-color: var(--fl-accent);
+  font-weight: 600;
+}
+.fl-search {
+  border-radius: 999px;
+  background: var(--fl-bg-card);
+  color: var(--fl-text-secondary);
+  padding: 11px 18px;
+  margin-bottom: 18px;
+}
+.fl-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--fl-text-primary);
+}
+.fl-show {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 10px 0 0;
+  position: relative;
+  margin-bottom: 34px;
+  isolation: isolate;
+}
+.fl-show button {
+  width: min(22%, 126px);
+  margin: 0 -1.6%;
+  position: relative;
+  transform-origin: bottom;
+  box-shadow: 0 1px 7px #2a201440;
+  border-radius: 5px;
+}
+.fl-show button:hover {
+  translate: 0 -7px;
+}
+.fl-show .fl-art {
+  width: 100%;
+  border-radius: 4px;
+}
+.fl-show button:nth-child(2) {
+  z-index: 3;
+}
+.fl-show button:first-child,
+.fl-show button:nth-child(3) {
+  scale: 0.87;
+  z-index: 2;
+}
+.fl-show button:last-child {
+  scale: 0.74;
+  z-index: 1;
+  margin-left: -3.8%;
+}
+.fl-board {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  background: linear-gradient(#bf966d, #966d4d 70%, #644533);
+  box-shadow: 0 4px 6px #46301726;
+  border-radius: 0 0 2px 2px;
+}
+.fl-board:before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 100%;
+  height: 9px;
+  background:
+    repeating-linear-gradient(178deg, #89552622 0 1px, transparent 1px 3px),
+    linear-gradient(#b6926d, #efcf9f);
+  clip-path: polygon(1% 0, 99% 0, 100% 100%, 0 100%);
+}
+[data-fl-dark="1"] .fl-board {
+  filter: brightness(0.55);
+}
+.fl-view {
+  margin: 20px 0;
+}
+.fl-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--fl-cols), minmax(0, 1fr));
+  gap: 24px 18px;
+}
+.fl-body .fl-tome {
+  display: block;
+  text-align: left;
+  width: 100%;
+  break-inside: avoid;
+}
+.fl-tome .fl-art,
+.fl-list .fl-art {
+  width: 100%;
+  border-radius: var(--fl-radius);
+  box-shadow: 0 3px 8px #2234471a;
+  overflow: hidden;
+}
+.fl-tome b {
+  display: block;
+  font-size: 16px;
+  margin: 9px 0 2px;
+}
+.fl-tome:hover .fl-art {
+  translate: 0 -3px;
+}
+.fl-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 12px;
+  padding: 2px 7px;
+  color: white;
+  background: #162b45aa;
+  border-radius: 0 5px 0 0;
+  z-index: 1;
+}
+.fl-flow {
+  columns: var(--fl-cols);
+  column-gap: 14px;
+}
+.fl-flow .fl-tome {
+  margin-bottom: 20px;
+}
+.fl-flow .fl-tome:nth-child(3n + 1) .fl-art {
+  aspect-ratio: 1;
+}
+.fl-flow .fl-tome:nth-child(3n) .fl-art {
+  aspect-ratio: 4/7;
+}
+.fl-list {
+  gap: var(--fl-space);
+}
+.fl-list .fl-card {
+  isolation: isolate;
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  margin: 0;
+}
+.fl-list .fl-ink:before {
+  background-size: auto 110%;
+  mask-image: linear-gradient(90deg, transparent 38%, black);
+}
+.fl-list .fl-art {
+  width: 96px;
+  align-self: center;
+}
+.fl-list .fl-col {
+  align-items: stretch;
+  text-align: left;
+  gap: 6px;
+}
+.fl-list p {
+  color: var(--fl-sub);
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fl-list small {
+  margin-top: auto;
+}
+.fl-list .fl-icon {
+  align-self: end;
+}
+.fl-lines .fl-card:after {
+  content: "";
+  position: absolute;
+  bottom: calc(-0.5 * var(--fl-space));
+  height: 1px;
+  background: var(--fl-border-color);
+  left: 0;
+  right: 0;
+}
+.fl-compact .fl-art {
+  width: 58px;
+}
+.fl-compact p {
+  display: none;
+}
+.fl-compact .fl-badge {
+  font-size: 10px;
+}
+.fl-shelfrow {
+  display: flex;
+  align-items: end;
+  position: relative;
+  padding: 0 10px;
+  isolation: isolate;
+  margin: 30px 0 47px;
+}
+.fl-body .fl-spine {
+  flex: none;
+  flex-direction: column;
+  justify-content: start;
+  gap: 0;
+  padding: 10px 2px;
+  color: #fff3de;
+  background:
+    linear-gradient(
+      90deg,
+      #0006,
+      transparent 7%,
+      #fff3 16%,
+      transparent 38%,
+      transparent 76%,
+      #0003 91%,
+      #0008
+    ),
+    var(--fl-cloth);
+  border-radius: 3px 4px 1px 1px;
+  border-block: 2px solid #0002;
+  box-shadow: 1px 0 4px #0002;
+  position: relative;
+  transform-origin: bottom;
+  z-index: 2;
+}
+.fl-spine:before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 9px;
+  border-block: 3px double #e8ca865e;
+}
+.fl-spine .fl-art {
+  width: 89%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #f2d9b753;
+}
+.fl-spine b {
+  writing-mode: vertical-rl;
+  font:
+    600 16px "Noto Serif CJK SC",
+    serif;
+  letter-spacing: 3px;
+  margin: auto;
+  text-shadow: 0 1px 2px #2226;
+}
+.fl-spine em {
+  font: 11px Georgia;
+  margin-bottom: 6px;
+}
+.fl-spine:hover {
+  translate: 0 -8px;
+}
+.fl-spine:last-child {
+  rotate: -3deg;
+  margin-left: 9px;
+}
+@media (min-width: 741px) {
+  .fl-view .fl-segment {
+    max-width: 432px;
+  }
+  .fl-grid {
+    grid-template-columns: repeat(var(--fl-wide), minmax(0, 1fr));
+  }
+  .fl-flow {
+    columns: var(--fl-wide);
+  }
+}
+@media (max-width: 740px) {
+  .fl-view > .fl-muted {
+    display: none;
+  }
+  .fl-view .fl-segment {
+    font-size: 13px;
+  }
+  .fl-grid {
+    gap: 16px 10px;
+  }
+  .fl-list .fl-art {
+    width: 21%;
+  }
+  .fl-list .fl-card {
+    gap: 10px;
+  }
+  .fl-list .fl-icon {
+    position: absolute;
+    bottom: 8px;
+    right: 7px;
+  }
+  .fl-list small {
+    font-size: 11px;
+  }
+  .fl-list .fl-col {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .fl-list p {
+    font-size: 12px;
+  }
+  .fl-list .fl-badge {
+    font-size: 10px;
+    padding: 1px 3px;
+  }
+  .fl-tabs {
+    gap: 22px;
+  }
+}
+.fl-flow .fl-tome:nth-child(3n + 1) .fl-art:before,
+.fl-flow .fl-tome:nth-child(3n) .fl-art:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: inherit;
+}
+.fl-flow .fl-tome:nth-child(3n) .fl-art:before {
+  width: auto;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}

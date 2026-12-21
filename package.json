@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "prettier": "^3.10.3"
+  },
+  "devDependencies": {
+    "@noble/hashes": "^2.5.1",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.9",
+    "fflate": "^0.8.2"
+  },
+  "type": "module",
+  "name": "st-folio",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node scripts/build-dual.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check-file-size.mjs"
+  }
+}

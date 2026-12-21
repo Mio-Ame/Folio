@@ -1,0 +1,286 @@
+.fl-body {
+  background-color: var(--fl-bg-page);
+}
+.fl-body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: var(--fl-glow);
+  pointer-events: none;
+}
+.fl-body
+  :is(
+    .fl-card,
+    button.fl-card,
+    .fl-side,
+    .fl-nav,
+    .fl-sheet,
+    .fl-heading .fl-icon,
+    .fl-stepper button,
+    .fl-search,
+    .fl-reader header,
+    .fl-reader footer
+  ) {
+  background: var(--fl-bg-card);
+  border: 1px solid var(--fl-edge);
+  box-shadow: var(--fl-card-shadow);
+  -webkit-backdrop-filter: var(--fl-glass);
+  backdrop-filter: var(--fl-glass);
+}
+.fl-body .fl-sheet {
+  background: color-mix(in srgb, var(--fl-bg-popup) 60%, var(--fl-bg-card));
+}
+.fl-sheet > header {
+  background: transparent;
+  position: relative;
+}
+.fl-body .fl-float {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fl-accent) 89%, transparent);
+  border: 1px solid var(--fl-edge);
+  backdrop-filter: var(--fl-glass);
+  box-shadow:
+    var(--fl-card-shadow),
+    0 5px 19px #10467926;
+}
+.fl-side {
+  inset: 18px auto 18px 18px;
+  border-radius: 27px;
+  padding-inline: 16px;
+  width: calc(var(--fl-rail) - 10px);
+}
+.fl-logo {
+  padding: 23px 13px 28px;
+}
+.fl-switch {
+  margin-top: 19px;
+  padding-top: 21px;
+}
+.fl-links button {
+  border-radius: 16px;
+}
+.fl-body .fl-links .fl-on {
+  box-shadow: inset 0 1px 1px var(--fl-glint);
+  background: var(--fl-soft);
+}
+.fl-heading {
+  margin-bottom: 19px;
+}
+.fl-heading .fl-icon {
+  width: 41px;
+  height: 41px;
+}
+.fl-main {
+  max-width: 1110px;
+  padding-top: 27px;
+}
+.fl-body .fl-mini,
+.fl-body .fl-field,
+.fl-body .fl-segment {
+  background: color-mix(in srgb, var(--fl-sub) 8%, transparent);
+}
+.fl-body .fl-miniHero {
+  padding: 8% 5%;
+  background: var(--fl-bg-card);
+  border-radius: 8px;
+  margin-block: 8%;
+}
+.fl-miniNums {
+  text-align: center;
+  color: var(--fl-accent);
+  font-size: 90%;
+  font-weight: 600;
+}
+.fl-miniChart {
+  display: flex;
+  justify-content: space-around;
+  height: 25%;
+  align-items: end;
+}
+.fl-miniChart span {
+  width: 8%;
+  background: var(--fl-accent);
+  border-radius: 3px;
+  opacity: 0.55;
+}
+.fl-body .fl-view > .fl-muted {
+  display: block;
+}
+.fl-view button {
+  color: var(--fl-sub);
+  font-size: 14px;
+}
+.fl-body .fl-reader header {
+  inset: calc(12px + env(safe-area-inset-top)) 18px auto;
+  border-radius: 99px;
+  padding: 8px 13px;
+  max-width: 860px;
+  margin: auto;
+}
+.fl-body .fl-reader :is(header, footer) {
+  color: var(--fl-text-primary);
+}
+.fl-body .fl-reader footer {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  border-radius: 24px;
+  width: 94%;
+  padding: 14px 20px;
+}
+.fl-body .fl-reader footer:has(#fl-message) {
+  border-radius: 99px;
+  padding: 7px 12px;
+}
+.fl-reader {
+  padding-top: calc(94px + env(safe-area-inset-top));
+  padding-bottom: calc(202px + env(safe-area-inset-bottom));
+}
+.fl-reader footer input[type="range"] {
+  margin: 13px 0;
+}
+.fl-reader footer .fl-field {
+  background: transparent;
+  padding-inline: 6px;
+}
+.fl-sheet .fl-segment {
+  margin: 9px 0 16px;
+}
+.fl-custom input:not([hidden]) {
+  width: 62px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--fl-edge);
+  background: var(--fl-bg-card);
+  text-align: center;
+}
+.fl-custom label {
+  cursor: pointer;
+}
+.fl-custom small {
+  display: block;
+  font-size: 11px;
+}
+.fl-replacement {
+  object-fit: contain;
+}
+.fl-glyph {
+  line-height: 1;
+}
+.fl-example {
+  font-size: 18px;
+  padding-block: 20px;
+}
+[data-fl-face="1"] :is(.fl-prose, .fl-example) {
+  font-family: "Songti SC", SimSun, "Noto Serif CJK SC", serif;
+}
+[data-fl-face="2"] :is(.fl-prose, .fl-example) {
+  font-family: KaiTi, "Kaiti SC", cursive;
+  font-style: italic;
+}
+[data-fl-ink="1"] :is(.fl-dialogue, .fl-example),
+[data-fl-ink="2"] :is(.fl-dialogue, .fl-example) {
+  background: linear-gradient(90deg, #287aa6, #ad5c76);
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
+[data-fl-ink="2"] :is(.fl-dialogue, .fl-example) {
+  background-image: linear-gradient(90deg, #29709a, #9b558b, #a97139);
+}
+@media (min-width: 1024px) {
+  .fl-body .fl-reader header {
+    left: calc(var(--fl-rail) + 28px);
+  }
+  .fl-body .fl-reader footer {
+    width: calc(100% - var(--fl-rail) - 48px);
+  }
+}
+@media (max-width: 1023px) {
+  .fl-main {
+    padding: calc(18px + env(safe-area-inset-top)) 0
+      calc(112px + env(safe-area-inset-bottom));
+  }
+  .fl-nav {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 740px) {
+  :root[data-fl-active] {
+    --fl-card-radius: 20px;
+  }
+  .fl-heading {
+    margin-bottom: 14px;
+  }
+  .fl-heading .fl-icon {
+    width: 35px;
+    height: 35px;
+  }
+  .fl-heading .fl-row {
+    gap: 9px;
+  }
+  .fl-body .fl-reader header {
+    padding: 5px 8px;
+    inset-inline: 10px;
+  }
+  .fl-reader header .fl-icon {
+    width: 33px;
+  }
+  .fl-body .fl-reader footer {
+    padding: 13px;
+  }
+  .fl-body .fl-reader footer .fl-tile {
+    font-size: 13px;
+  }
+}
+.fl-sheet:has(#fl-poster) {
+  text-align: center;
+}
+.fl-nav .fl-on {
+  border-radius: 999px;
+}
+.fl-body .fl-stage:has(.fl-reader) + .fl-float {
+  display: none;
+}
+.fl-body .fl-reader footer:has([data-act="pen"]) {
+  width: 66px;
+}
+.fl-body .fl-reader:has([data-act="pen"]) footer {
+  border-radius: 99px;
+}
+.fl-body .fl-reader.fl-night :is(header, footer) {
+  background: rgba(24, 31, 44, 0.54);
+  border-color: #ffffff26;
+  color: #eef5ff;
+}
+.fl-body .fl-reader.fl-night .fl-muted {
+  color: #c1cee2;
+}
+.fl-body .fl-reader.fl-day :is(header, footer) {
+  background: rgba(255, 255, 255, 0.58);
+  color: #182b43;
+}
+.fl-body .fl-reader.fl-day .fl-muted {
+  color: #60758e;
+}
+.fl-body .fl-reader.fl-night .fl-field {
+  color: #eef5ff;
+}
+.fl-body .fl-reader.fl-day .fl-field {
+  color: #182b43;
+}
+.fl-sheet .fl-line .fl-blue {
+  flex: none;
+}
+.fl-body .fl-nav .fl-on {
+  border-radius: 999px;
+}
+.fl-body .fl-slots .fl-card {
+  gap: 10px;
+}
+@media (max-width: 365px) {
+  .fl-body .fl-slots .fl-card {
+    font-size: 12px;
+    gap: 7px;
+    padding-inline: 10px;
+  }
+}

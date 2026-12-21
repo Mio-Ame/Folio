@@ -1,0 +1,64 @@
+:root[data-fl-active="1"] {
+  --fl-accent: #2f74b5;
+  --fl-bg-page: #eef4fb;
+  --fl-bg-card: rgba(255, 255, 255, 0.58);
+  --fl-bg-popup: rgba(255, 255, 255, 0.96);
+  --fl-text-primary: #182b43;
+  --fl-text-secondary: #65768c;
+  --fl-border-color: rgba(31, 35, 41, 0.06);
+  --fl-card-radius: 24px;
+  --fl-card-shadow:
+    inset 0 1px 0.5px var(--fl-glint), 0 7px 26px #254e7910, 0 1px 4px #254e7906;
+  --fl-card-blur: 24px;
+  --fl-watermark-opacity: 0.14;
+  --fl-read-bg: #faf9f6;
+  --fl-read-text: #222;
+  --fl-read-accent: #c96f86;
+  --fl-read-font-size: 16.5px;
+  --fl-read-line-height: 1.85;
+  --fl-read-max-width: 760px;
+  --fl-read-pad-x: 20px;
+  --fl-read-bg-opacity: 0.25;
+  --fl-read-bg-blur: 0px;
+  --fl-soft: color-mix(in srgb, var(--fl-accent) 10%, var(--fl-bg-card));
+  --fl-sub: color-mix(in srgb, var(--fl-text-primary) 66%, var(--fl-bg-card));
+  --fl-rail: clamp(232px, 19vw, 284px);
+  --fl-gap: 24px;
+  --fl-pad: 26px;
+}
+:root[data-fl-dark="1"] {
+  --fl-bg-page: #131820;
+  --fl-bg-card: rgba(24, 31, 44, 0.54);
+  --fl-bg-popup: #202731f7;
+  --fl-text-primary: #edf2fa;
+  --fl-border-color: #ffffff12;
+  --fl-text-secondary: #9ba8ba;
+  --fl-read-text: #dadfe4;
+  --fl-read-bg: #171b21;
+  color-scheme: dark;
+}
+:root[data-fl-active] {
+  --fl-mark: url(ink.webp);
+}
+:root[data-fl-active] {
+  --fl-glint: rgba(255, 255, 255, 0.9);
+  --fl-edge: rgba(255, 255, 255, 0.66);
+  --fl-glass: blur(var(--fl-card-blur)) saturate(185%);
+  --fl-sub: #435772;
+  --fl-soft: color-mix(in srgb, var(--fl-accent) 13%, #ffffff9c);
+  --fl-glow:
+    radial-gradient(ellipse at 13% 13%, #c9defb 0%, transparent 42%),
+    radial-gradient(ellipse at 90% 44%, #cee8fa 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 0%, #fff2db 0%, transparent 37%),
+    radial-gradient(ellipse at 25% 96%, #dde4ff 0%, transparent 41%);
+}
+:root[data-fl-dark="1"] {
+  --fl-glint: #ffffff42;
+  --fl-edge: #ffffff24;
+  --fl-sub: #c1cee2;
+  --fl-soft: color-mix(in srgb, var(--fl-accent) 22%, #22344a80);
+  --fl-glow:
+    radial-gradient(ellipse at 15% 20%, #243e5c, transparent 60%),
+    radial-gradient(ellipse at 90% 60%, #243950, transparent 56%),
+    radial-gradient(ellipse at 10% 94%, #192a43, transparent 40%);
+}
