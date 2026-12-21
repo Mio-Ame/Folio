@@ -1,16 +1,24 @@
 # Folio · 书架 v0.1.0
 
-这是 M1 标准扩展，运行在 SillyTavern 里，读取当前用户的角色卡和存档。在线的 M0 样板使用演示数据，不能连接你的酒馆。
+这是 M1 标准扩展，运行在 SillyTavern 里，读取当前用户的角色卡和存档。[M0 离线样板](https://github.com/Mio-Ame/Folio/raw/refs/heads/main/preview/visual-gate.html)使用演示数据。下载 HTML 后在浏览器打开即可体验界面。
 
 ## 安装与退出
 
-1. 先备份酒馆数据。下载 st-folio-v0.1.0.zip，解压后把整个 st-folio 目录放进本机 SillyTavern 的 public/scripts/extensions/third-party/ 下。此路径对这个实例的所有用户生效。
+先备份酒馆数据。在 SillyTavern 的「扩展」中选择「安装扩展」，粘贴下面的仓库地址，安装后刷新页面。仓库根目录已包含构建好的运行文件。
+
+```text
+https://github.com/Mio-Ame/Folio.git
+```
+
+如需手动安装，请选用以下步骤。两种方式只需选择一种。
+
+1. [下载仓库 ZIP](https://github.com/Mio-Ame/Folio/archive/refs/heads/main.zip)，解压并将 Folio-main 文件夹改名为 st-folio，放进本机 SillyTavern 的 public/scripts/extensions/third-party/ 下。此路径对这个实例的所有用户生效。
 2. 检查最终路径为 public/scripts/extensions/third-party/st-folio/manifest.json，旁边应有 index.js、style.css 和 assets。无需单独导入 CSS 或运行 npm。
 3. 刷新酒馆页面，在扩展管理中确认「Folio · 书架」已启用。若已有其他界面外壳，建议只开启一个。
 4. 在「书架」点角色，选择「继续对话」。进入原生聊天后，点右侧书本按钮返回。要完全退出本次加载的 Folio，在「我的」或调色盘里点「一键切回原生酒馆」。刷新后会再次加载。
-5. 无法正常进入时，在酒馆地址末尾加 `?fl_safe=1` 后访问。已有查询参数时加 `&fl_safe=1`。可在原生扩展管理中停用 Folio，然后刷新。卸载时只移除自己安装的 st-folio 文件夹。
+5. 无法正常进入时，在酒馆地址末尾加 `?fl_safe=1` 后访问。已有查询参数时加 `&fl_safe=1`。可在原生扩展管理中停用 Folio，然后刷新。通过酒馆安装的扩展可从扩展管理中卸载。手动安装时只移除自己添加的 st-folio 文件夹。
 
-这是手动安装包。下载页和 ZIP 链接均不能粘贴到酒馆的 Git 仓库安装框。如果客户端只支持仓库安装，需先将安装包内 st-folio 目录的内容放到可访问的 Git 仓库根目录。iOS TauriTavern 的文件导入与实际显示尚待真机验证。
+iOS TauriTavern 的文件导入与实际显示尚待真机验证。
 
 ## M1 可以做什么
 
