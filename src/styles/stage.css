@@ -1,0 +1,130 @@
+/* Only the active session owns these light-DOM rules. */
+body.fl-shell.fl-paper-base {
+  background-color: #eef4fb !important;
+  --fl-paper: #eef4fb;
+  --fl-tint: #ffffffab;
+  --fl-rule: #ffffffdc;
+  --fl-ink: #203550;
+  --fl-quiet: #546985;
+  --fl-quote: #286998;
+  --fl-sky: #cee2fa;
+  --fl-warm: #fff4de;
+}
+body.fl-shell.fl-ink-base {
+  background-color: #131820 !important;
+  --fl-paper: #131820;
+  --fl-tint: #202c3cb8;
+  --fl-rule: #ffffff20;
+  --fl-ink: #e2ebf8;
+  --fl-quiet: #adc0da;
+  --fl-quote: #93c8f4;
+  --fl-sky: #243950;
+  --fl-warm: #242a34;
+}
+body.fl-shell #top-bar,
+body.fl-shell #top-settings-holder,
+body.fl-shell #sheldheader,
+body.fl-shell:not(.fl-reading) #sheld {
+  display: none !important;
+}
+body.fl-shell #bg1 {
+  display: none !important;
+  visibility: hidden !important;
+}
+body.fl-shell.fl-reading {
+  background-image:
+    radial-gradient(ellipse at 13% 13%, var(--fl-sky), transparent 55%),
+    radial-gradient(ellipse at 85% 5%, var(--fl-warm), transparent 42%) !important;
+  --fl-stage-left: calc(clamp(232px, 19vw, 284px) + 28px);
+  --fl-stage-right: 20px;
+  --fl-stage-top: calc(env(safe-area-inset-top, 0px) + 94px);
+  --fl-stage-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+body.fl-shell.fl-reading #sheld {
+  --sheldWidth: min(
+    100vw - var(--fl-stage-left) - var(--fl-stage-right),
+    930px
+  );
+  --SmartThemeBodyColor: var(--fl-ink);
+  --SmartThemeQuoteColor: var(--fl-quote);
+  --SmartThemeEmColor: var(--fl-quiet);
+  --SmartThemeUnderlineColor: var(--fl-quote);
+  --SmartThemeShadowColor: transparent;
+  --SmartThemeBorderColor: var(--fl-rule);
+  --SmartThemeBlurTintColor: var(--fl-tint);
+  --SmartThemeChatTintColor: transparent;
+  --SmartThemeUserMesBlurTintColor: #7dabdc17;
+  --SmartThemeBotMesBlurTintColor: transparent;
+  position: fixed !important;
+  inset: var(--fl-stage-top) var(--fl-stage-right) auto var(--fl-stage-left) !important;
+  display: flex !important;
+  width: var(--sheldWidth) !important;
+  height: calc(
+    100dvh - var(--fl-stage-top) - var(--fl-stage-bottom)
+  ) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  transform: none !important;
+  resize: none !important;
+  overflow: visible;
+  color: var(--fl-ink);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  gap: 12px;
+}
+body.fl-shell.fl-reading #sheld :is(#chat, #send_form) {
+  color: var(--fl-ink);
+  border-radius: 23px !important;
+  background: var(--fl-tint) !important;
+  border: 1px solid var(--fl-rule) !important;
+  box-shadow:
+    0 4px 22px #18375a0b,
+    inset 0 1px var(--fl-rule) !important;
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  text-shadow: none;
+}
+body.fl-shell.fl-reading #sheld #chat {
+  flex: 1 1 auto;
+  max-height: none !important;
+  min-height: 0;
+  padding: 14px clamp(10px, 2.6vw, 36px);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+body.fl-shell.fl-reading #sheld #form_sheld {
+  flex: none;
+  margin: 0;
+}
+body.fl-shell.fl-reading #sheld #send_form {
+  padding: 4px 9px;
+}
+body.fl-shell.fl-reading #sheld #send_textarea {
+  color: var(--fl-ink);
+  background: transparent;
+  max-height: 32dvh;
+}
+body.fl-shell.fl-reading #sheld #send_textarea::placeholder {
+  color: var(--fl-quiet);
+}
+@media (max-width: 1023px) {
+  body.fl-shell.fl-reading {
+    --fl-stage-left: max(10px, env(safe-area-inset-left));
+    --fl-stage-right: max(10px, env(safe-area-inset-right));
+    --fl-stage-top: calc(env(safe-area-inset-top, 0px) + 73px);
+    --fl-stage-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  body.fl-shell.fl-reading #sheld {
+    gap: 8px;
+  }
+  body.fl-shell.fl-reading #sheld #chat {
+    padding: 8px 4px;
+  }
+  body.fl-shell.fl-reading #sheld #send_form {
+    padding: 2px 4px;
+  }
+}

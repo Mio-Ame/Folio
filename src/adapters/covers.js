@@ -101,7 +101,7 @@ export function createCovers({
     try {
       const response = await fetch(avatarKey, {
         headers,
-        mode: "same-origin",
+        credentials: "same-origin",
         cache: "no-store",
         signal,
       });
@@ -162,8 +162,15 @@ export function createCovers({
     else {
       if (!img.dataset.flSrc) return;
       try {
-        const url = new URL(img.dataset.flSrc, location.href);
-        if (url.origin !== location.origin || !/^https?:$/.test(url.protocol))
+        // Custom schemes may all report a "null" origin on Tauri WebViews.
+        const base = new URL(location.href);
+        const url = new URL(img.dataset.flSrc, base);
+        if (
+          url.protocol !== base.protocol ||
+          url.host !== base.host ||
+          url.username ||
+          url.password
+        )
           return;
         key = url.href;
       } catch {
@@ -215,35 +222,85 @@ export function createCovers({
       .finally(() => pending.delete(key));
   }
 
-  let observer;
+  // Keep retained virtual cards visible while other rows are recycled.
   const visible = new Set();
-  function disconnect() {
-    observer?.disconnect();
-    visible.clear();
-    for (const targets of pending.values()) targets.clear();
+  const tracked = new Map();
+  const observers = new Map();
+
+  function observerFor(container) {
+    if (!globalThis.IntersectionObserver) return null;
+    if (!observers.has(container)) {
+      const observer = new IntersectionObserver(
+        (entries, source) => {
+          for (const { target, isIntersecting } of entries) {
+            if (signal.aborted || tracked.get(target)?.observer !== source)
+              continue;
+            if (isIntersecting) {
+              visible.add(target);
+              request(target);
+            } else visible.delete(target);
+          }
+        },
+        { root: container },
+      );
+      observers.set(container, observer);
+    }
+    return observers.get(container);
+  }
+
+  function forget(img) {
+    const { observer, recover } = tracked.get(img);
+    observer?.unobserve?.(img);
+    img.removeEventListener?.("error", recover);
+    tracked.delete(img);
+    visible.delete(img);
+    for (const targets of pending.values()) targets.delete(img);
   }
 
   function observe(root) {
-    disconnect();
     if (signal.aborted) return;
-    const images = root.querySelectorAll(
-      "img[data-fl-src], img[data-fl-asset]",
+    const images = new Set(
+      root.querySelectorAll("img[data-fl-src], img[data-fl-asset]"),
     );
-    if (globalThis.IntersectionObserver) {
-      observer = new IntersectionObserver((entries, source) => {
-        if (observer !== source || signal.aborted) return;
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) {
-            visible.add(target);
-            request(target);
-          } else visible.delete(target);
+    const scroll = root.querySelector?.(".fl-body") ?? null;
+    const used = new Set();
+    for (const img of tracked.keys()) {
+      if (!images.has(img)) forget(img);
+    }
+    for (const img of images) {
+      const container =
+        img.closest?.(".fl-sheet, .fl-scroll, .fl-body") ?? scroll;
+      used.add(container);
+      if (tracked.get(img)?.container === container) continue;
+      if (tracked.has(img)) forget(img);
+      const observer = observerFor(container);
+      const thumb = img.getAttribute?.("src");
+      function recover() {
+        // A revoked or unreadable Blob must never displace a working thumbnail.
+        if (
+          thumb &&
+          img.src.startsWith("blob:") &&
+          img.getAttribute("src") !== thumb
+        ) {
+          img.src = thumb;
+        } else {
+          // Reveal the book's initial if even the native thumbnail failed.
+          img.removeAttribute("src");
         }
-      });
-      for (const img of images) observer.observe(img);
-    } else {
-      for (const img of images) {
+      }
+      tracked.set(img, { observer, container, recover });
+      img.addEventListener?.("error", recover);
+      if (thumb && img.complete && !img.naturalWidth) recover();
+      if (observer) observer.observe(img);
+      else {
         visible.add(img);
         request(img);
+      }
+    }
+    for (const [container, observer] of observers) {
+      if (!used.has(container)) {
+        observer.disconnect();
+        observers.delete(container);
       }
     }
   }
@@ -257,7 +314,9 @@ export function createCovers({
     },
     destroy() {
       controller.abort();
-      disconnect();
+      for (const img of tracked.keys()) forget(img);
+      for (const observer of observers.values()) observer.disconnect();
+      observers.clear();
       urls.clear();
     },
   };

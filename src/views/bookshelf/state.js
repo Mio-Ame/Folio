@@ -7,6 +7,7 @@ export const defaults = {
   radius: 8,
   badge: true,
   words: true,
+  excludeGreeting: false,
   compact: false,
   cards: true,
   gap: 12,

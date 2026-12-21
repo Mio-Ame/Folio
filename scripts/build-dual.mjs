@@ -14,6 +14,7 @@ const parts = [
   "glass",
   "extension",
   "bookshelf",
+  "reading",
 ];
 const css = parts
   .map((x) => readFileSync("src/styles/" + x + ".css", "utf8"))
@@ -30,7 +31,7 @@ await build({
   format: "esm",
   outfile: "index.js",
   target: ["safari16", "chrome105"],
-  loader: { ".svg": "text" },
+  loader: { ".svg": "text", ".css": "text" },
   legalComments: "inline",
 });
 const root = "dist/st-folio";

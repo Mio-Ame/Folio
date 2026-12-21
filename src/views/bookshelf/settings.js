@@ -93,6 +93,8 @@ export function settings(p) {
     toggle("words", "显示字数");
   return (
     `<div class="fl-col fl-preferences">
+      <b>当前存档统计</b>
+      ${toggle("excludeGreeting", "排除第 0 楼开场白")}
       <b>展示台</b>${segment("stand", ["隐藏", "收藏", "最近在聊", "轮播图"])}
       ${p.stand === 3 ? line("shelf-gallery", icon("image") + "管理轮播图") : ""}
       <b>排序</b>${segment("sort", sorts)}

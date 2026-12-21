@@ -242,6 +242,7 @@ export function createShelf(api) {
           [field]: name === "toggle" ? !prefs[field] : +n,
         })[field];
         api.save();
+        if (field === "excludeGreeting") api.bridge.refreshCounts();
         refresh();
         const top = root.querySelector(".fl-sheet")?.scrollTop || 0;
         sheet("书架设置", settings(prefs));

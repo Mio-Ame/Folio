@@ -109,7 +109,7 @@ export function conflicts() {
   const names = new Set();
   for (const el of document.querySelectorAll('script[src*="/extensions/"]')) {
     const slug = el.src.match(/\/extensions\/(?:third-party\/)?([^/]+)/i)?.[1];
-    if (slug && /^(st-mate|RedBird-Tools|Pie-FontManager)$/i.test(slug))
+    if (slug && /(?:^|-)(?:st-mate|redbird-tools|pie-fontmanager)$/i.test(slug))
       names.add(slug);
   }
   if (find("#st-mate, #stm-root")) names.add("st-mate");

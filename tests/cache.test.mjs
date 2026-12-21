@@ -4,6 +4,7 @@ import "fake-indexeddb/auto";
 import { contentHash, openDB } from "../src/core/db.js";
 import { backdropLimit, fit, lru, workQueue } from "../src/core/cache.js";
 import { createCovers } from "../src/adapters/covers.js";
+import { cover } from "../src/views/ui.js";
 
 test("SHA-256 agrees on HTTPS and insecure LAN origins", async (t) => {
   const blob = new Blob(["abc"]);
@@ -223,4 +224,108 @@ test("a changed avatar replaces both variants and local uploads preserve their o
   assert.deepEqual([icon.width, icon.height], [96, 128]);
   await covers.release(hash);
   assert.equal(await db.cleanOrphans(), 1);
+});
+
+test("covers ship with an escaped native src before observation", (t) => {
+  const book = { id: "a #&书.png", cover: "/characters/a.png" };
+  const getThumbnailUrl = t.mock.fn(() => '/thumb?file=x&z="y"');
+  globalThis.SillyTavern = { getContext: () => ({ getThumbnailUrl }) };
+  t.after(() => {
+    delete globalThis.SillyTavern;
+  });
+  assert.match(cover(book), / src="\/thumb\?file=x&amp;z=&quot;y&quot;"/);
+  assert.deepEqual(getThumbnailUrl.mock.calls[0].arguments, [
+    "avatar",
+    book.id,
+  ]);
+  delete globalThis.SillyTavern;
+  assert.ok(
+    cover(book).includes(
+      ' src="/thumbnail?type=avatar&amp;file=' +
+        encodeURIComponent(book.id) +
+        '"',
+    ),
+  );
+  assert.doesNotMatch(cover({ id: "none", cover: "" }), /<img/);
+});
+
+test("Tauri uses its scroll root and keeps pending covers through a virtual row change", async (t) => {
+  globalThis.location = { href: "tauri://localhost/index.html" };
+  const body = {};
+  const seen = [],
+    removed = [];
+  let disconnected = 0,
+    observer;
+  globalThis.IntersectionObserver = class {
+    constructor(callback, options) {
+      assert.equal(options.root, body);
+      this.callback = callback;
+      observer = this;
+    }
+    observe(img) {
+      seen.push(img);
+    }
+    unobserve(img) {
+      removed.push(img);
+    }
+    disconnect() {
+      disconnected++;
+    }
+    enter(...nodes) {
+      this.callback(
+        nodes.map((target) => ({ target, isIntersecting: true })),
+        this,
+      );
+    }
+  };
+  const make = (flSrc) =>
+    Object.assign(new EventTarget(), {
+      isConnected: true,
+      dataset: { flSrc },
+      src: "/thumbnail",
+      hasAttribute: () => false,
+      getAttribute() {
+        return this.src;
+      },
+      removeAttribute() {
+        this.src = "";
+      },
+    });
+  const first = make("/characters/a.png"),
+    second = make("tauri://elsewhere/b.png");
+  const images = [first];
+  const root = { querySelector: () => body, querySelectorAll: () => images };
+  const network = t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(null, { status: 304 }),
+  );
+  const covers = createCovers({
+    db: { get: async () => ({ thumbBlob: new Blob(["cover"]) }) },
+  });
+  t.after(() => {
+    covers.destroy();
+    delete globalThis.location;
+    delete globalThis.IntersectionObserver;
+  });
+  covers.observe(root);
+  observer.enter(first);
+  images.push(second);
+  covers.observe(root);
+  observer.enter(second);
+  assert.deepEqual(seen, [first, second]);
+  assert.equal(disconnected, 0);
+  await t.waitFor(() => assert.match(first.src, /^blob:/));
+  assert.equal(network.mock.callCount(), 1);
+  const [url, options] = network.mock.calls[0].arguments;
+  assert.equal(url, "tauri://localhost/characters/a.png");
+  assert.equal(options.credentials, "same-origin");
+  first.dispatchEvent(new Event("error"));
+  assert.equal(first.src, "/thumbnail");
+  first.dispatchEvent(new Event("error"));
+  assert.equal(first.src, "");
+  images.shift();
+  covers.observe(root);
+  assert.deepEqual(removed, [first]);
+  assert.equal(disconnected, 0);
 });

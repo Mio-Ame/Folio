@@ -8,6 +8,7 @@ export function createStore(invalidate) {
     quick: false,
     active: true,
     opening: false,
+    reading:false,
   };
   return {
     state,

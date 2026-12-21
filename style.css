@@ -2600,3 +2600,113 @@
     gap: 1px;
   }
 }
+
+:host([data-fl-view="reading"]) .fl-body {
+  pointer-events: none;
+  background: transparent;
+  overflow: hidden;
+}
+:host([data-fl-view="reading"]) .fl-body::before {
+  display: none;
+}
+:host([data-fl-view="reading"]) :is(.fl-reading-bar, .fl-side, .fl-overlay) {
+  pointer-events: auto;
+}
+.fl-reading-bar {
+  position: fixed;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  left: calc(var(--fl-rail) + 28px);
+  right: 20px;
+  margin: auto;
+  max-width: 930px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 14px;
+  background: var(--fl-bg-card);
+  border-radius: 23px;
+  border: 1px solid var(--fl-edge);
+  box-shadow: var(--fl-card-shadow);
+  -webkit-backdrop-filter: var(--fl-glass);
+  backdrop-filter: var(--fl-glass);
+}
+.fl-body .fl-reading-bar .fl-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.fl-body .fl-reading-bar .fl-icon:last-child {
+  color: var(--fl-accent);
+  background: var(--fl-soft);
+}
+.fl-body button.fl-reading-name {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  column-gap: 6px;
+  row-gap: 1px;
+  justify-content: start;
+  text-align: left;
+  font-weight: 600;
+  font-size: 16px;
+}
+.fl-reading-name small {
+  grid-column: 1/-1;
+  font-weight: 400;
+  color: var(--fl-text-secondary);
+  font-size: 12px;
+}
+.fl-body .fl-control-hint {
+  margin: 16px 0 3px;
+  color: var(--fl-text-secondary);
+}
+.fl-sheet .fl-line .fl-row {
+  min-width: 0;
+}
+.fl-sheet .fl-line .fl-row .fl-round {
+  flex: none;
+}
+.fl-sheet .fl-line > small {
+  margin-left: auto;
+  max-width: 50%;
+}
+.fl-sheet .fl-detail small {
+  display: block;
+  line-height: 1.6;
+}
+.fl-sheet .fl-detail .fl-grow {
+  min-width: 0;
+}
+.fl-sheet .fl-directory .fl-line .fl-row {
+  flex: 1;
+}
+@media (max-width: 1023px) {
+  .fl-reading-bar {
+    top: calc(9px + env(safe-area-inset-top, 0px));
+    height: 56px;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 2px;
+    padding: 0 6px;
+    border-radius: 20px;
+  }
+  .fl-body button.fl-reading-name {
+    font-size: 15px;
+  }
+  .fl-reading-name small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .fl-body .fl-reading-bar .fl-icon {
+    width: 35px;
+  }
+}
+.fl-directory .fl-row small {
+  white-space: nowrap;
+  flex: none;
+}
+:host([data-fl-dark="1"]) .fl-reading-bar .fl-icon:last-child {
+  color: #a4d3ff;
+}

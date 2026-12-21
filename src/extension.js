@@ -1,3 +1,6 @@
+import stageCss from "./styles/stage.css";
+import { installStage } from "./adapters/stage.js";
+import { enableSwitch } from "./adapters/enable.js";
 import sprite from "./assets/icons-phosphor.svg";
 import { openDB } from "./core/db.js";
 import { createBridge } from "./core/st-bridge.js";
@@ -28,17 +31,19 @@ function notify(text) {
   el.hidden = false;
   session.timer = setTimeout(() => (el.hidden = true), 3900);
 }
-function backdrop(active) {
-  const dark = session?.settings?.themeId === "ink";
-  if (window.__TAURI_RUNNING__) {
-    import("/scripts/window-backdrop.js")
-      .then((module) =>
-        module.applyWindowBackdrop?.(
-          active ? (dark ? "#131820" : "#eef4fb") : undefined,
-        ),
-      )
-      .catch(() => {});
+function setEnabled(enabled) {
+  const { settings, save } = settingsFor(context());
+  settings.enabled = enabled;
+  try {
+    save();
+  } catch (error) {
+    notify(error.message);
   }
+  if (enabled) activate(true);
+  else teardown();
+}
+function updateSwitch(enabled) {
+  enableSwitch(enabled, setEnabled);
 }
 function mount(host, root) {
   const link = document.createElement("link");
@@ -50,7 +55,7 @@ function mount(host, root) {
   });
   root.innerHTML =
     sprite +
-    `<div class="fl-body" hidden><div id="fl-app"></div><div id="fl-modal"></div><div id="fl-notice" role="status" hidden></div></div><button type="button" id="fl-return" hidden title="回到 Folio 书架" data-act="resume">${icon("books", 22)}</button>`;
+    `<div class="fl-body" hidden><div id="fl-app"></div><div id="fl-modal"></div><div id="fl-notice" role="status" hidden></div></div><button type="button" id="fl-return" hidden title="回到 Folio" data-act="resume">${icon("books", 22)}</button>`;
   root.prepend(link);
   host.dataset.flActive = "1";
   host.dataset.flView = "native";
@@ -66,6 +71,7 @@ function startUI(s) {
     clickFavorite,
     refreshFavorites,
     rememberCharacter,
+    excludeGreeting: () => !!settings.shelf?.excludeGreeting,
     onChange: () => s.ui?.changed(),
     isVisible: () => !document.hidden && !!s.ui?.state.active,
   }));
@@ -101,8 +107,8 @@ function startUI(s) {
     covers,
     signal,
     notify,
-    stop: disable,
-    backdrop,
+    stop: () => setEnabled(false),
+    stageMode: installStage(signal, stageCss),
   });
   s.ui.resume();
   Promise.resolve(bridge.start()).catch((err) => notify(err.message));
@@ -111,8 +117,9 @@ async function setup(s) {
   if (s.signal.aborted || s.started) return;
   s.started = true;
   const { settings, save } = settingsFor(context());
+  updateSwitch(settings.enabled);
   if (!settings.enabled) {
-    disable();
+    teardown();
     return;
   }
   Object.assign(s, { settings, save });
@@ -132,7 +139,7 @@ async function setup(s) {
   s.folders = await db.all("folders");
   if (s.signal.aborted) return;
   const matches = conflicts();
-  const shells = matches.filter((x) => !/^Pie-FontManager$/i.test(x));
+  const shells = matches.filter((x) => !/(?:^|-)Pie-FontManager$/i.test(x));
   if (shells.length) {
     host.dataset.flView = "folio";
     root.querySelector(".fl-body").hidden = false;
@@ -153,7 +160,7 @@ async function setup(s) {
       s.signal.addEventListener("abort", () => resolve(false), { once: true });
     });
     if (!proceed) {
-      if (session === s) disable();
+      if (session === s) teardown();
       return;
     }
     root.getElementById("fl-modal").replaceChildren();
@@ -161,13 +168,17 @@ async function setup(s) {
   if (s.signal.aborted) return;
   save();
   startUI(s);
-  if (matches.some((x) => /^Pie-FontManager$/i.test(x)))
+  if (matches.some((x) => /(?:^|-)Pie-FontManager$/i.test(x)))
     notify("已保留独立版 Pie-FontManager 的排版");
 }
 export function disable() {
+  teardown();
+  document.getElementById("fl-setting")?.remove();
+}
+function teardown() {
   if (!session) return;
   const s = session;
-  const hadUI = s.ui?.state.active;
+  updateSwitch(false);
   s.controller.abort();
   s.unlisten?.();
   clearTimeout(s.timer);
@@ -177,35 +188,39 @@ export function disable() {
   s.covers?.destroy();
   s.db?.close();
   s.host?.remove();
-  if (hadUI) backdrop(false);
+
   session = null;
   delete window.__ST_FOLIO__;
   delete window.__ST_FOLIO_LOADED__;
 }
-export function activate() {
+export function activate(immediate = false) {
   if (safe || session || window.__ST_FOLIO_LOADED__) return;
   if (!window.SillyTavern?.getContext) return;
   const controller = new AbortController();
   const s = (session = { controller, signal: controller.signal });
   window.__ST_FOLIO_LOADED__ = true;
   window.__ST_FOLIO__ = {
-    disable,
+    disable: () => setEnabled(false),
     show: () => s.ui?.resume(),
-    version: "0.1.0",
+    version: "0.1.1",
   };
   try {
     const ctx = context();
-    if (ctx.extensionSettings?.st_folio?.enabled === false) return disable();
+    if (ctx.extensionSettings?.st_folio?.enabled === false) {
+      updateSwitch(false);
+      teardown();
+      return;
+    }
     s.uninstall = installGuards({ context, notify });
     const begin = () =>
       setup(s).catch((err) => {
         if (session !== s) return;
         console.error("[Folio]", err);
-        disable();
+        teardown();
         notify(err.message || "无法加载，已退回原生酒馆");
       });
     const ready = ctx.eventTypes?.APP_READY;
-    if (ready && ctx.eventSource?.on) {
+    if (immediate !== true && ready && ctx.eventSource?.on) {
       ctx.eventSource.on(ready, begin);
       s.unlisten = () => {
         (ctx.eventSource.removeListener ?? ctx.eventSource.off)?.call(
@@ -218,7 +233,7 @@ export function activate() {
       s.fallback = setTimeout(begin, 6500);
     } else begin();
   } catch (err) {
-    disable();
+    teardown();
     console.error("[Folio]", err);
   }
 }

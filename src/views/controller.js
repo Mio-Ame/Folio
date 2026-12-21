@@ -1,3 +1,4 @@
+import { readAction, filterQuick, detailStats } from "./reading.js";
 import { btn, ib, line, esc, icon, showSheet } from "./ui.js";
 import { createShelf } from "./bookshelf/index.js";
 import { renderShell, showDock, showDetails } from "./shell.js";
@@ -10,6 +11,11 @@ export function controller(services) {
     services;
   const scroll = root.querySelector(".fl-body");
   const stage = root.querySelector("#fl-app");
+  stage.innerHTML =
+    '<aside class="fl-side fl-col"></aside><div id="fl-content"></div>';
+  const side = stage.querySelector(".fl-side");
+  const content = stage.querySelector("#fl-content");
+  let lastSide, lastBar;
   const modal = root.querySelector("#fl-modal");
   const store = createStore(draw),
     { state } = store;
@@ -19,7 +25,10 @@ export function controller(services) {
     sequence = 0;
   function close() {
     sequence++;
-    modal.replaceChildren();
+    if (modal.childElementCount) {
+      modal.replaceChildren();
+      refreshCovers();
+    }
   }
   function sheet(title, body) {
     if (signal.aborted) return;
@@ -32,28 +41,49 @@ export function controller(services) {
     host.dataset.flView = "native";
     scroll.hidden = true;
     root.querySelector("#fl-return").hidden = false;
-    services.backdrop(false);
+    services.stageMode(false, false, false);
   }
   function resume() {
     if (signal.aborted) return;
-    host.dataset.flView = "folio";
     scroll.hidden = false;
     root.querySelector("#fl-return").hidden = true;
     state.active = true;
+    bridge.refreshCounts();
     draw();
-    services.backdrop(true);
   }
   async function open(id, file) {
     if (state.opening) return;
+    if (
+      !document.querySelector("#sheld #chat") ||
+      !document.querySelector("#sheld #send_form")
+    )
+      throw Error("当前酒馆尚未加载聊天区");
+    const prev = services.context();
+    const newChat =
+      !state.hasOpened ||
+      prev.characters?.[prev.characterId]?.avatar !== id ||
+      (file && prev.chatId !== file);
     state.opening = true;
     try {
       await bridge.open(id, file);
-      if (!signal.aborted) suspend();
+      if (signal.aborted || !state.active) return;
+      close();
+      state.reading = true;
+      state.hasOpened = true;
+      draw();
+      if (newChat)
+        requestAnimationFrame(() => {
+          if (!signal.aborted && state.active && state.reading) {
+            const chat = document.getElementById("chat");
+            if (chat) chat.scrollTop = chat.scrollHeight;
+          }
+        });
     } finally {
       state.opening = false;
     }
   }
   function native(key) {
+    if (key === "temp") return suspend();
     if (key === "off") return services.stop();
     const run = nativeTarget(key);
     suspend();
@@ -91,10 +121,25 @@ export function controller(services) {
     const top = scroll.scrollTop;
     const dark = settings.themeId === "ink";
     host.dataset.flDark = +dark;
+    host.dataset.flView = state.reading ? "reading" : "folio";
+    services.stageMode(true, state.reading, dark);
     if (settings.accent && /^#[0-9a-f]{6}$/i.test(settings.accent))
       host.style.setProperty("--fl-accent", settings.accent);
     else host.style.removeProperty("--fl-accent");
-    stage.innerHTML = renderShell(api, shelf);
+    const details = root.getElementById("fl-detail-stats");
+    if (details) {
+      const card = api.books().find((b) => b.id === details.dataset.flId);
+      if (card) details.innerHTML = detailStats(card);
+    }
+    const shell = renderShell(api, shelf);
+    if (lastSide !== shell.sidebar) {
+      const top = side.querySelector(".fl-scroll")?.scrollTop || 0;
+      side.innerHTML = lastSide = shell.sidebar;
+      side.querySelector(".fl-scroll").scrollTop = top;
+    }
+    if (!state.reading || lastBar !== shell.content)
+      content.innerHTML = shell.content;
+    lastBar = state.reading ? shell.content : undefined;
     shelf.afterRender();
     scroll.scrollTop = top;
     if (cursor) {
@@ -115,16 +160,20 @@ export function controller(services) {
         ) +
         line("hide", settings.hide ? "显示悬浮调色盘" : "隐藏悬浮调色盘") +
         line("dock", icon("puzzle-piece") + "插件收纳坞") +
-        line("native:off", icon("log-out") + "一键切回原生酒馆"),
+        line("native:temp", icon("arrow-square-out") + "临时收起到原生酒馆") +
+        line("native:off", icon("log-out") + "关闭 Folio"),
     );
   }
   async function dispatch(action, el) {
     const [name, ...rest] = action.split(":"),
       v = rest.join(":");
     if (name.startsWith("shelf-")) return shelf.action(name, v, el);
+    if (name === "read") return readAction(api, v);
     if (name === "close") return close();
     if (name === "go") {
       close();
+      if (state.reading) bridge.refreshCounts();
+      state.reading = false;
       state.page = Number(v);
       scroll.scrollTop = 0;
       return draw();
@@ -199,7 +248,7 @@ export function controller(services) {
       if (name === "hide") settings.hide = !settings.hide;
       save();
       draw();
-      services.backdrop(true);
+
       if (modal.childElementCount) palette();
       return;
     }
@@ -255,6 +304,10 @@ export function controller(services) {
   );
   const input = (e) => {
     const el = e.target;
+    if (el.id === "fl-quick-filter") {
+      if (e.type === "input") filterQuick(api, el.value);
+      return;
+    }
     if (!el.hasAttribute("data-fl-shelf")) return;
     if (
       el.matches("select,[type=file],[type=checkbox]") !==
@@ -273,6 +326,7 @@ export function controller(services) {
       e.stopPropagation();
       if (e.key === "Escape") {
         if (modal.childElementCount) close();
+        else if (state.reading) dispatch("go:1").catch(report);
         else if (state.active) suspend();
       }
     },

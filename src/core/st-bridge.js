@@ -47,6 +47,7 @@ export function createBridge({
   refreshFavorites,
   rememberCharacter,
   isVisible = () => true,
+  excludeGreeting = () => false,
 }) {
   const listeners = [];
   const controller = new AbortController();
@@ -97,6 +98,7 @@ export function createBridge({
     changed,
     notify,
     isVisible,
+    excludeGreeting,
     read: (url, body) => request(url, body, true),
   });
 
@@ -272,6 +274,7 @@ export function createBridge({
       }
     }
     on(["CHARACTER_EDITED"], edited);
+    on(["CHATCOMPLETION_MODEL_CHANGED"], cache.refresh);
     on(
       [
         "CHARACTER_DELETED",
@@ -292,6 +295,8 @@ export function createBridge({
         "MESSAGE_SENT",
         "MESSAGE_EDITED",
         "MESSAGE_UPDATED",
+        "MESSAGE_REASONING_EDITED",
+        "MESSAGE_REASONING_DELETED",
         "MESSAGE_DELETED",
         "MESSAGE_SWIPED",
         "MESSAGE_SWIPE_DELETED",
@@ -322,5 +327,14 @@ export function createBridge({
     cache.destroy();
   }
 
-  return { books, open, favorite, nativeFavorite, files, start, destroy };
+  return {
+    books,
+    open,
+    favorite,
+    nativeFavorite,
+    files,
+    start,
+    destroy,
+    refreshCounts: cache.refresh,
+  };
 }

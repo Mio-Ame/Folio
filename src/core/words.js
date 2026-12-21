@@ -1,87 +1,43 @@
-// Count the selected message text only. A Han character or kana counts as
-// one 字. Words and numbers in space-separated languages count once each.
-const word =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{M}\p{N}])+/gu;
+import { createCounter, createTokenizer, timestamp } from "./chat-counts.js";
+export { createCounter, plainText } from "./chat-counts.js";
 
-export function plainText(input) {
-  if (typeof input !== "string") return "";
-  return input
-    .replace(
-      /<(think|thinking|reasoning|analysis|style|script|iframe|details|statusbar)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,
-      " ",
-    )
-    .replace(
-      /<!--[\s\S]*?(?:-->|$)|<\/?[a-z][^>]*>|!\[[^\]]*\]\([^)]*\)/gi,
-      " ",
-    )
-    .replace(/\s+/g, " ")
-    .trim();
-}
+// v1 stored combined / unfiltered values and cannot be upgraded in place.
+const prefix = "shelf:2:";
+const revision = (card) => JSON.stringify([card.date_last_chat, card.chat_size]);
+const empty = (card) => card.chat_size != null && Number(card.chat_size) === 0 && !card.date_last_chat;
+const selected = (ctx) => !ctx.groupId && ctx.characters?.[ctx.characterId]?.avatar;
+const partOf = (row, file) => row?.parts?.find((part) => part.file === file);
 
-function lastLine(text) {
-  const tail = text.slice(-500);
-  const dialogue = tail.match(/“[^”]+”|「[^」]+」|『[^』]+』|"[^"]+"/g);
-  const sentence = tail.match(/[^。！？!?.]+[。！？!?.]*/g);
-  return (dialogue?.at(-1) || sentence?.at(-1) || tail).trim().slice(-150);
-}
-
-export function timestamp(value, ctx) {
-  if (!value) return 0;
-  const ms =
-    Number(value) ||
-    Date.parse(value) ||
-    Number(ctx.timestampToMoment?.(value));
-  return ms > 0 && ms <= 8.64e15 ? ms : 0;
-}
-
-// Message objects are owned by ST. Reuse counts across edits, swipes and
-// insertions without annotating them or pinning a previous chat in memory.
-export function createCounter() {
-  const memo = new WeakMap();
-  return (messages, ctx) => {
-    let words = 0,
-      quote = "",
-      floors = 0,
-      time = 0;
-    for (const row of messages) {
-      if (typeof row?.mes !== "string") continue; // Includes the JSONL header.
-      floors++;
-      if (row.is_system) continue;
-      let count = memo.get(row);
-      if (count?.mes !== row.mes) {
-        const text = plainText(row.mes);
-        count = {
-          mes: row.mes,
-          words: text.match(word)?.length || 0,
-          quote: lastLine(text),
-        };
-        memo.set(row, count);
-      }
-      words += count.words;
-      if (count.quote) quote = count.quote;
-      if (row.send_date) time = row.send_date;
-    }
-    return { words, floors, quote, time: timestamp(time, ctx) };
+function totals(row, file, noChats, ctx, date) {
+  const current = partOf(row, file);
+  const fallback = noChats ? 0 : null;
+  const files = [...new Set([file, ...(row?.files || [])].filter(Boolean))];
+  let fileCount = noChats ? Number(!!current) : null;
+  if (row?.files) fileCount = current ? files.length : row.files.length;
+  const countedFiles = row?.parts?.length || 0;
+  const complete = countedFiles === fileCount;
+  const total = (field) =>
+    complete
+      ? (row?.parts || []).reduce(
+          (sum, part) => (sum == null || part[field] == null ? null : sum + part[field]),
+          0,
+        )
+      : null;
+  return {
+    files,
+    fileCount,
+    countedFiles,
+    words: current?.words ?? fallback,
+    floors: current?.floors ?? fallback,
+    tokens: current ? current.tokens : fallback,
+    allWords: total("words"),
+    allFloors: total("floors"),
+    allTokens: total("tokens"),
+    time: Math.max(timestamp(date, ctx), current?.time || 0),
+    quote: current?.quote || "",
   };
 }
 
-function revision(card) {
-  return JSON.stringify([card.date_last_chat, card.chat_size, card.chat]);
-}
-
-function knownEmpty(card) {
-  return (
-    Number(card.chat_size) === 0 &&
-    card.chat_size != null &&
-    !card.date_last_chat
-  );
-}
-
-const prefix = "shelf:1:";
-
-// Keep a single summary per avatar. Full messages are never written to IDB.
-// The file list has its own freshness check because switching the active
-// volume changes the word count even if no files were added or removed.
 export function createWordCache({
   context,
   db,
@@ -89,16 +45,22 @@ export function createWordCache({
   changed,
   notify,
   isVisible,
+  excludeGreeting = () => false,
 }) {
   const rows = new Map();
   const listing = new Map();
-  const count = createCounter();
   const queue = new Set();
+  const retryTokens = new Set();
+  const tokenize = createTokenizer();
+  let indexingTokens = false,
+    failedTokens = new WeakSet();
+  let counter = createCounter();
   let stopped = false,
     ready = false,
     busy = false,
     warned = false;
-  let timer, idle, repaint;
+  let timer, idle, repaint, liveTimer, liveJob, mode, tokenizer;
+
   function storageWarning() {
     if (warned || stopped) return;
     warned = true;
@@ -107,13 +69,7 @@ export function createWordCache({
 
   function save(id, update, immediate = false) {
     if (stopped) return;
-    const previous = rows.get(id);
-    if (
-      previous &&
-      Object.keys(update).every((key) => previous[key] === update[key])
-    )
-      return;
-    const row = { ...previous, key: prefix + id, ...update };
+    const row = { ...rows.get(id), key: prefix + id, mode, ...update };
     rows.set(id, row);
     if (db) db.put("wordCache", row).catch(storageWarning);
     if (immediate) changed();
@@ -124,82 +80,103 @@ export function createWordCache({
       }, 600);
   }
 
+  // One entry per filename, regardless of whether it is currently selected.
+  // A switch to a branch updates that entry, never adds a second copy.
+  function savePart(card, part, live) {
+    const id = card.avatar;
+    const previous = rows.get(id);
+    const stamp = revision(card);
+    const before = partOf(previous, part.file);
+    if (before && previous.stamp === stamp && Object.keys(part).every((key) => before[key] === part[key]))
+      return before;
+    const parts = (previous?.parts || [])
+      .filter((entry) => entry.file !== part.file)
+      .map((entry) => (entry.quote && entry.file !== card.chat ? { ...entry, quote: "" } : entry));
+    parts.push(part);
+    save(id, { parts, stamp }, live);
+    return part;
+  }
+
+  function available() {
+    return !stopped && isVisible() && !context().isGenerating?.();
+  }
+
+  function measure(card, file, messages, ctx, live) {
+    const id = card.avatar;
+    const pending = [];
+    const exclude = excludeGreeting();
+    const stats = counter(messages, ctx, exclude, pending);
+    if (card.chat !== file) stats.quote = "";
+    const part = savePart(card, { file, ...stats }, live);
+    if (!pending.length || !ctx.getTokenCountAsync) return;
+
+    const job = {};
+    if (live) liveJob = job;
+    const valid = () =>
+      !stopped &&
+      isVisible() &&
+      !ctx.isGenerating?.() &&
+      partOf(rows.get(id), file) === part &&
+      (!live || liveJob === job);
+    async function fillTokens() {
+      if (!(await tokenize(pending, ctx, valid)) || !valid()) {
+        if (valid()) failedTokens.add(part);
+        return;
+      }
+      const now = context();
+      const active = selected(now) === id && now.characters[now.characterId]?.chat === file;
+      if (live !== active) return;
+      const { tokens } = counter(messages, ctx, exclude);
+      if (tokens != null) savePart(card, { ...part, tokens }, live);
+    }
+    if (live) liveTimer = setTimeout(fillTokens, 60);
+    else if (indexingTokens) retryTokens.add(id);
+    else {
+      // Never let a long token backfill block other books' file lists or
+      // word counts. Retain at most one historical transcript at a time.
+      indexingTokens = true;
+      void fillTokens().finally(() => {
+        indexingTokens = false;
+        if (pendingTokens(card)) retryTokens.add(id);
+        schedule();
+      });
+    }
+  }
+
   function live() {
+    clearTimeout(liveTimer);
+    liveJob = null;
     const ctx = context();
     const card = ctx.characters?.[ctx.characterId];
-    if (ctx.groupId || !card?.avatar || !card.chat || !Array.isArray(ctx.chat))
-      return;
-    const prev = rows.get(card.avatar);
-    if (prev?.file !== card.chat && prev?.files?.length) {
-      queue.add(card.avatar);
-      schedule();
-    }
-    save(
-      card.avatar,
-      {
-        file: card.chat,
-        statsRevision: revision(card),
-        ...count(ctx.chat, ctx),
-      },
-      true,
-    );
+    if (stopped || ctx.groupId || !card?.avatar || !card.chat || !Array.isArray(ctx.chat)) return;
+    measure(card, card.chat, ctx.chat, ctx, true);
   }
 
   function summary(card, ctx) {
-    const item = rows.get(card.avatar);
-    const active = item?.file === card.chat && item?.words != null;
-    const fallback = knownEmpty(card) ? 0 : null;
-    let words = active ? item.words : fallback;
-    let floors = active ? item.floors : fallback;
-    for (const part of item?.history ?? []) {
-      if (part.file === card.chat) continue;
-      words = (words ?? 0) + part.words;
-      floors = (floors ?? 0) + part.floors;
-    }
-    return {
-      files: [...new Set([card.chat, ...(item?.files || [])].filter(Boolean))],
-      words,
-      floors,
-      time: Math.max(
-        timestamp(card.date_last_chat, ctx),
-        active ? item.time : 0,
-      ),
-      quote: active ? item.quote : "",
-    };
+    return totals(rows.get(card.avatar), card.chat, empty(card), ctx, card.date_last_chat);
   }
 
   async function list(card) {
     const id = card.avatar;
-    const rev = revision(card);
-    const data = await read("/api/characters/chats", {
-      avatar_url: id,
-      simple: true,
-    });
+    const data = await read("/api/characters/chats", { avatar_url: id, simple: true });
     if (!data || typeof data !== "object" || data.error) {
-      if (knownEmpty(card)) return [];
+      if (empty(card)) return [];
       throw new Error("未能读取存档列表，请重试。");
     }
     const files = [
       ...new Set(
         Object.values(data)
-          .map(
-            (entry) =>
-              entry?.file_id || entry?.file_name?.replace(/\.jsonl$/i, ""),
-          )
+          .map((entry) => entry?.file_id || entry?.file_name?.replace(/\.jsonl$/i, ""))
           .filter((file) => typeof file === "string" && file),
       ),
     ];
     const previous = rows.get(id);
-    if (
-      previous?.listRevision !== rev ||
-      previous.files.length !== files.length ||
-      files.some((file, i) => previous.files[i] !== file)
-    ) {
-      const history = (previous?.history ?? []).filter(
-        (part) => files.includes(part.file) && part.file !== card.chat,
+    if (previous?.files?.length !== files.length || files.some((file, i) => previous.files[i] !== file)) {
+      const parts = (previous?.parts || []).filter(
+        (part) => files.includes(part.file) || (part.file === card.chat && selected(context()) === id),
       );
-      save(id, { files, listRevision: rev, history });
-      queue.add(id);
+      save(id, { files, parts, stamp: revision(card) });
+      if (pendingFile(card)) queue.add(id);
       schedule();
     }
     return files;
@@ -215,55 +192,53 @@ export function createWordCache({
     return listing.get(id);
   }
 
-  async function fill(card) {
-    const id = card.avatar;
-    const rev = revision(card);
-    let item = rows.get(id);
-    const names = item?.listRevision === rev ? item.files : await files(card);
+  function pendingFile(card) {
+    const row = rows.get(card.avatar);
+    if (!row?.files) return;
+    const indexed = new Set(row.parts?.map((part) => part.file));
+    if (row.files.includes(card.chat) && !indexed.has(card.chat) && selected(context()) !== card.avatar)
+      return card.chat;
+    return row.files.find((name) => name !== card.chat && !indexed.has(name));
+  }
+
+  function pendingTokens(card) {
     const ctx = context();
-    item = rows.get(id);
-    if (stopped || rev !== revision(card)) return;
-    // Only one file per idle slot. Prioritize the current save, then
-    // put this avatar at the back of the queue while history is incomplete.
-    const current =
-      names.includes(card.chat) &&
-      item?.statsRevision !== rev &&
-      (ctx.groupId || ctx.characters?.[ctx.characterId]?.avatar !== id);
-    const file = current ? card.chat : pendingVolume(card, item, rev);
-    if (!file) return;
+    if (!ctx.getTokenCountAsync) return;
+    const row = rows.get(card.avatar);
+    const current = selected(ctx) === card.avatar ? card.chat : null;
+    return row?.parts?.find(
+      (part) =>
+        part.file !== current &&
+        part.tokens == null &&
+        row.files?.includes(part.file) &&
+        !failedTokens.has(part),
+    )?.file;
+  }
+
+  async function fill(card, tokensOnly) {
+    const id = card.avatar;
+    const stamp = revision(card);
+    if (!rows.get(id)?.files) await files(card);
+    const file = tokensOnly ? pendingTokens(card) : pendingFile(card);
+    if (stopped || !file || revision(card) !== stamp) return;
+    const item = rows.get(id);
     const messages = await read("/api/chats/get", {
       ch_name: card.name,
       file_name: file,
       avatar_url: id,
     });
-    if (stopped || rev !== revision(card) || !Array.isArray(messages)) return;
-    if (rows.get(id) !== item) {
+    if (stopped || !Array.isArray(messages)) return;
+    // Listing changes, a setting change or a live edit can overtake a read.
+    if (rows.get(id) !== item || revision(card) !== stamp) {
       queue.add(id);
       return;
     }
-    const stats = count(messages, ctx);
-    if (current) save(id, { file, statsRevision: rev, ...stats });
-    else {
-      const history = (item.history ?? []).filter((part) => part.file !== file);
-      // Excerpts are only cached for the current volume.
-      history.push({ file, rev, words: stats.words, floors: stats.floors });
-      save(id, { history });
-    }
-    if (pendingVolume(card, rows.get(id), rev)) queue.add(id);
-  }
-
-  function pendingVolume(card, item, rev) {
-    if (!item?.files?.length) return;
-    const counted = new Set(
-      (item.history ?? [])
-        .filter((part) => part.rev === rev)
-        .map((part) => part.file),
-    );
-    return item.files.find((name) => name !== card.chat && !counted.has(name));
+    measure(card, file, messages, context(), false);
+    if (pendingFile(card)) queue.add(id);
   }
 
   function schedule(delay = 150) {
-    if (stopped || !ready || busy || !queue.size) return;
+    if (stopped || !ready || busy || (!queue.size && (indexingTokens || !retryTokens.size))) return;
     busy = true;
     timer = setTimeout(() => {
       if (globalThis.requestIdleCallback) {
@@ -274,18 +249,19 @@ export function createWordCache({
 
   async function step() {
     if (stopped) return;
-    if (!isVisible() || context().isGenerating?.()) {
+    if (!available()) {
       busy = false;
       schedule(2000);
       return;
     }
-    const id = queue.values().next().value;
-    queue.delete(id);
+    const jobs = queue.size ? queue : retryTokens;
+    const id = jobs.values().next().value;
+    jobs.delete(id);
     try {
       const card = context().characters?.find((entry) => entry?.avatar === id);
-      if (card && !knownEmpty(card)) await fill(card);
+      if (card && !empty(card)) await fill(card, jobs === retryTokens);
     } catch {
-      // A missing or offline file must not prevent opening another card.
+      // Keep a failed or missing volume unknown instead of recording zero.
     } finally {
       busy = false;
       schedule();
@@ -293,18 +269,47 @@ export function createWordCache({
   }
 
   function enqueue(cards) {
+    const current = selected(context());
     for (const card of cards) {
-      if (!card?.avatar || knownEmpty(card)) continue;
-      const row = rows.get(card.avatar);
-      const rev = revision(card);
-      if (
-        row?.statsRevision !== rev ||
-        row?.listRevision !== rev ||
-        pendingVolume(card, row, rev)
-      )
-        queue.add(card.avatar);
+      const id = card?.avatar;
+      if (!id) continue;
+      const row = rows.get(id);
+      if (row && current !== id && row.stamp !== revision(card)) rows.delete(id);
+      if (!empty(card) && (!rows.get(id)?.files || pendingFile(card))) queue.add(id);
+      if (row?.parts?.some((part) => part.tokens == null) && pendingTokens(card)) retryTokens.add(id);
     }
     schedule();
+  }
+
+  function refresh() {
+    if (!ready || stopped) return;
+    const ctx = context();
+    let tokenizerModel;
+    try {
+      tokenizerModel = ctx.getTokenizerModel?.();
+    } catch {
+      // Some hosts have no model until a connection is configured.
+    }
+    const model = JSON.stringify([ctx.mainApi, ctx.powerUserSettings?.tokenizer, tokenizerModel]);
+    const next = JSON.stringify([excludeGreeting(), model]);
+    failedTokens = new WeakSet();
+    if (tokenizer !== model) {
+      counter = createCounter();
+      tokenizer = model;
+    }
+    if (next !== mode) {
+      mode = next;
+      for (const [id, row] of rows) {
+        if (row.mode !== mode) rows.set(id, { ...row, mode, parts: [] });
+      }
+    }
+    live();
+    changed();
+    enqueue(
+      [...(ctx.characters || [])]
+        .filter(Boolean)
+        .sort((a, b) => Number(b.date_last_chat) - Number(a.date_last_chat)),
+    );
   }
 
   async function start() {
@@ -318,24 +323,24 @@ export function createWordCache({
       storageWarning();
     }
     if (stopped) return;
+    for (const card of context().characters || []) {
+      const row = rows.get(card?.avatar);
+      if (row && row.stamp !== revision(card)) rows.delete(card.avatar);
+    }
     ready = true;
-    live();
-    changed();
-    enqueue(
-      [...(context().characters || [])]
-        .filter(Boolean)
-        .sort((a, b) => Number(b.date_last_chat) - Number(a.date_last_chat)),
-    );
+    refresh();
   }
 
   function destroy() {
     stopped = true;
     clearTimeout(timer);
     clearTimeout(repaint);
+    clearTimeout(liveTimer);
     globalThis.cancelIdleCallback?.(idle);
     queue.clear();
+    retryTokens.clear();
     rows.clear();
   }
 
-  return { start, live, summary, files, enqueue, destroy };
+  return { start, refresh, live, summary, files, enqueue, destroy };
 }
