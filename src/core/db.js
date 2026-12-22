@@ -9,7 +9,17 @@ const tables = {
   wordCache: "key",
   folders: "id",
   notes: "id",
+  snapshots: "id",
+  personaSnippets: "id",
+  plotArcs: "id",
+  charMeta: "id",
+  apiPool: "id",
+  woMeta: "id",
+  presetDrafts: "id",
+  qrSets: "id",
 };
+
+const DB_VERSION = 2;
 
 // WebCrypto is not exposed on plain HTTP LAN origins.
 export async function contentHash(blob) {
@@ -26,7 +36,7 @@ export async function openDB(scope) {
   if (typeof scope !== "string" || !scope.trim())
     throw new Error("缺少 Folio 账户标识");
   const connection = await new Promise((resolve, reject) => {
-    const request = indexedDB.open("FolioDB:" + scope, 1);
+    const request = indexedDB.open("FolioDB:" + scope, DB_VERSION);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
@@ -36,6 +46,7 @@ export async function openDB(scope) {
     request.onupgradeneeded = () => {
       const db = request.result;
       for (const [name, keyPath] of Object.entries(tables)) {
+        if (db.objectStoreNames.contains(name)) continue;
         const store = db.createObjectStore(name, { keyPath });
         if (name === "assets") store.createIndex("refCount", "refCount");
       }

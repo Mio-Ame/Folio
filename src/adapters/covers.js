@@ -18,9 +18,15 @@ async function encode(image, edge, quality) {
   Object.assign(canvas, fit(image.width, image.height, edge));
   try {
     canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) =>
+    let blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/webp", quality),
     );
+    // Some WebKit / older mobile WebViews return null for WebP encoding.
+    if (!blob) {
+      blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", Math.min(0.9, quality + 0.05)),
+      );
+    }
     if (!blob) throw new Error("图片压缩失败");
     return blob;
   } finally {
@@ -162,7 +168,7 @@ export function createCovers({
     else {
       if (!img.dataset.flSrc) return;
       try {
-        // Custom schemes may all report a "null" origin on Tauri WebViews.
+        // Custom schemes may report a "null" origin on Tauri WebViews; compare protocol + host.
         const base = new URL(location.href);
         const url = new URL(img.dataset.flSrc, base);
         if (

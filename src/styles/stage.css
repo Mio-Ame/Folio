@@ -27,9 +27,29 @@ body.fl-shell #sheldheader,
 body.fl-shell:not(.fl-reading) #sheld {
   display: none !important;
 }
-body.fl-shell #bg1 {
+body.fl-shell #bg1,
+html.fl-tt-cover #bg1,
+body.fl-tt-cover #bg1 {
   display: none !important;
   visibility: hidden !important;
+}
+body.fl-shell.fl-wb-docked {
+  --fl-stage-right: 432px !important;
+}
+body.fl-shell.fl-split-active {
+  --fl-stage-right: min(44vw, 520px) !important;
+}
+body.fl-shell.fl-pure-reading #sheld {
+  --fl-stage-top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
+  --fl-stage-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+}
+body.fl-shell.fl-pure-reading #sheld #form_sheld,
+body.fl-shell.fl-pure-reading .fl-reader-aux {
+  display: none !important;
+}
+body.fl-shell.fl-reading #chat .mes.fl-mes-dormant {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
 body.fl-shell.fl-reading {
   background-image:
@@ -101,15 +121,139 @@ body.fl-shell.fl-reading #sheld #form_sheld {
   margin: 0;
 }
 body.fl-shell.fl-reading #sheld #send_form {
-  padding: 4px 9px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  box-sizing: border-box;
 }
 body.fl-shell.fl-reading #sheld #send_textarea {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--fl-ink);
   background: transparent;
   max-height: 32dvh;
 }
 body.fl-shell.fl-reading #sheld #send_textarea::placeholder {
   color: var(--fl-quiet);
+}
+body.fl-shell.fl-reading #sheld #rightSendForm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.fl-reader-aux {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 0 4px;
+}
+.fl-aux-tools,
+.fl-aux-qr {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fl-aux-chip,
+.fl-aux-guide {
+  border: 1px solid var(--fl-rule, rgba(255, 255, 255, 0.5));
+  background: var(--fl-tint, rgba(255, 255, 255, 0.72));
+  color: var(--fl-ink, #203550);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fl-aux-guide {
+  align-self: flex-start;
+  background: rgba(47, 116, 181, 0.16);
+  color: #2f74b5;
+  font-weight: 600;
+}
+.fl-sel-menu {
+  position: fixed;
+  z-index: 1000005;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: rgba(18, 25, 36, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.fl-sel-menu[hidden] {
+  display: none;
+}
+.fl-sel-menu button {
+  background: transparent;
+  border: 0;
+  color: #f3f7fc;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fl-sel-menu button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.fl-second-pane {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 74px);
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  width: min(41vw, 490px);
+  z-index: 999990;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: 1px solid var(--fl-rule, rgba(255, 255, 255, 0.65));
+  background: var(--fl-tint, rgba(255, 255, 255, 0.84));
+  color: var(--fl-ink, #203550);
+  backdrop-filter: blur(var(--fl-blur, 18px));
+  -webkit-backdrop-filter: blur(var(--fl-blur, 18px));
+  padding: 14px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.fl-pane-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fl-pane-quote,
+.fl-pane-task {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(127, 155, 190, 0.12);
+}
+.fl-pane-warn {
+  display: block;
+  font-size: 11px;
+  opacity: 0.72;
+  margin-bottom: 6px;
+}
+.fl-pane-foot input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(127, 155, 190, 0.35);
+  background: rgba(255, 255, 255, 0.4);
+  color: inherit;
 }
 @media (max-width: 1023px) {
   body.fl-shell.fl-reading {
@@ -118,6 +262,9 @@ body.fl-shell.fl-reading #sheld #send_textarea::placeholder {
     --fl-stage-top: calc(env(safe-area-inset-top, 0px) + 73px);
     --fl-stage-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
   }
+  body.fl-shell.fl-reading #sheld #send_textarea {
+    font-size: 16px;
+  }
   body.fl-shell.fl-reading #sheld {
     gap: 8px;
   }
@@ -125,6 +272,6 @@ body.fl-shell.fl-reading #sheld #send_textarea::placeholder {
     padding: 8px 4px;
   }
   body.fl-shell.fl-reading #sheld #send_form {
-    padding: 2px 4px;
+    padding: 4px 6px;
   }
 }

@@ -6,6 +6,6 @@
   "js": "index.js",
   "css": "",
   "author": "Folio",
-  "version": "0.1.1",
+  "version": "0.2.0-dev.1",
   "hooks": { "disable": "disable", "delete": "disable", "enable": "activate" }
 }

@@ -1,0 +1,289 @@
+/* Folio v2 unified workbenches, home single-column list, profile 4-group grid, pager & safe markdown */
+:host([data-fl-view="reading"]) .fl-float {
+  display: none !important;
+}
+.fl-body .fl-line,
+.fl-body .fl-person {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+}
+.fl-body .fl-line > .fl-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.fl-line-val {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.fl-list-card {
+  padding: 6px 14px;
+}
+.fl-list-card .fl-line + .fl-line {
+  border-top: 1px solid var(--fl-border-color);
+}
+.fl-home-quick {
+  gap: 8px;
+  padding: 2px 0;
+}
+.fl-body .fl-pill-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-border-color);
+  background: var(--fl-bg-card);
+  white-space: nowrap;
+  font-size: 13px;
+  flex: none;
+}
+.fl-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.fl-body .fl-recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--fl-border-color);
+  background: color-mix(in srgb, var(--fl-bg-card) 85%, transparent);
+}
+.fl-recent-cover {
+  width: 48px;
+  border-radius: 8px;
+  flex: none;
+}
+.fl-recent-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.fl-recent-excerpt {
+  font-size: 12.5px;
+  color: var(--fl-text-secondary);
+}
+.fl-plot-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.fl-core-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.fl-body .fl-core-tile {
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.fl-core-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--fl-soft);
+  color: var(--fl-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fl-pager {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--fl-border-color);
+  background: var(--fl-bg-card);
+  flex-wrap: wrap;
+}
+.fl-pager-jump {
+  width: 62px;
+  text-align: center;
+}
+.fl-pager-size {
+  width: auto;
+}
+.fl-cd-tabs,
+.fl-wb-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--fl-border-color);
+  margin-bottom: 10px;
+}
+.fl-body .fl-cd-tabs button,
+.fl-body .fl-wb-tabs button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+  font-size: 13px;
+}
+.fl-cd-tabs .fl-on,
+.fl-wb-tabs .fl-on {
+  background: var(--fl-soft);
+  color: var(--fl-accent);
+  font-weight: 600;
+}
+.fl-md-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.65;
+}
+.fl-md-h {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.fl-md-q {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--fl-accent);
+  background: var(--fl-soft);
+  border-radius: 6px;
+}
+.fl-md-ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.fl-hr {
+  border: 0;
+  border-top: 1px solid var(--fl-border-color);
+  margin: 10px 0;
+}
+.fl-wb-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 25, 40, 0.14);
+}
+.fl-wb-docked-wrap {
+  pointer-events: none;
+  background: transparent;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.fl-wb-drawer {
+  pointer-events: auto;
+  width: min(100%, 720px);
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--fl-border-color);
+  background: var(--fl-bg-card);
+  backdrop-filter: blur(var(--fl-modal-blur, 12px)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--fl-modal-blur, 12px)) saturate(160%);
+  box-shadow: 0 -10px 36px rgba(10, 22, 38, 0.16);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.fl-wb-drawer-dock {
+  width: 416px;
+  max-height: 100dvh;
+  height: 100dvh;
+  border-radius: 22px 0 0 22px;
+  border-right: 0;
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+.fl-wb-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.fl-wb-foot {
+  border-top: 1px solid var(--fl-border-color);
+  padding-top: 10px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+.fl-wb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fl-wb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fl-wb-card {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--fl-border-color);
+  background: color-mix(in srgb, var(--fl-bg-card) 82%, transparent);
+}
+.fl-wb-active {
+  border-color: var(--fl-accent);
+  background: color-mix(in srgb, var(--fl-soft) 58%, var(--fl-bg-card));
+}
+.fl-node-done {
+  opacity: 0.65;
+}
+.fl-pill-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fl-soft);
+  color: var(--fl-accent);
+}
+.fl-area {
+  width: 100%;
+  resize: vertical;
+  min-height: 74px;
+}
+.fl-mp-strip {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 6px;
+  overflow-x: auto;
+}
+.fl-body .fl-mp-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--fl-bg-card);
+  border: 1px solid var(--fl-border-color);
+  white-space: nowrap;
+}
+.fl-dock-row .fl-line {
+  flex: 1 1 auto;
+}
+@media (max-width: 1023px) {
+  .fl-main {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+  .fl-stats-rows .fl-line {
+    padding-right: 54px;
+  }
+  .fl-body input[type="text"],
+  .fl-body input[type="search"],
+  .fl-body input[type="number"],
+  .fl-body textarea,
+  .fl-body select {
+    font-size: 16px;
+  }
+}

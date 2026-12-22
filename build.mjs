@@ -14,7 +14,10 @@ const scan = (dir) =>
           : "",
     )
     .join("\n");
-const iconSources = js + "\n" + scan("src/views");
+const iconSources =
+  js +
+  "\n" +
+  ["src/views", "src/modules", "src/theme"].map((d) => scan(d)).join("\n");
 const lib = "node_modules/@phosphor-icons/core";
 const names = {
   sparkles: "sparkle",
@@ -80,7 +83,7 @@ for (const [, name] of iconSources.matchAll(/["']([a-z][a-z0-9-]*)["']/g)) {
     );
   }
 }
-const sprite = `<svg xmlns="http://www.w3.org/2000/svg" id="fl-sprite" width="0" height="0" style="position:absolute" aria-hidden="true"><!--${read(lib + "/LICENSE")}-->${[...symbols].join("\n")}</svg>`;
+const sprite = `<svg xmlns="http://www.w3.org/2000/svg" id="fl-sprite" width="0" height="0" style="position:absolute" aria-hidden="true"><!--${read(lib + "/LICENSE")}-->${[...symbols].join("")}</svg>`;
 fs.writeFileSync("src/assets/icons-phosphor.svg", sprite);
 const css = [
   "tokens",
