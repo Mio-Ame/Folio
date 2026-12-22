@@ -8,6 +8,8 @@
   z-index: -3;
   background: var(--fl-glow);
   pointer-events: none;
+  will-change: transform;
+  transform: translateZ(0);
 }
 .fl-body
   :is(
@@ -25,6 +27,10 @@
   background: var(--fl-bg-card);
   border: 1px solid var(--fl-edge);
   box-shadow: var(--fl-card-shadow);
+  contain: layout style;
+}
+/* Apply backdrop-filter ONLY to static/fixed chrome — never scrolling card rows. */
+.fl-body :is(.fl-side, .fl-nav, .fl-sheet, .fl-reader header, .fl-reader footer) {
   -webkit-backdrop-filter: var(--fl-glass);
   backdrop-filter: var(--fl-glass);
 }

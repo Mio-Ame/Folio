@@ -161,7 +161,8 @@ function directory(api, offset = 0) {
 }
 export async function readAction(api, value) {
   const [action, n] = value.split(":");
-  if (action === "controls") return controls(api);
+  // Cut out the redundant secondary menu: open the 5-Tab workbench directly in 1 click!
+  if (action === "controls") return api.openWorkbench?.("worldbook");
   if (action === "switch")
     return api.sheet(
       "快捷切卡",

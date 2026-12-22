@@ -112,8 +112,8 @@ export function renderHome(api, books) {
         </div>
         <div class="fl-badges">${stats.map(([n, t]) => `<span>${icon(n, 16)}${t}</span>`).join("")}</div>
         <p class="fl-quote">${esc(heroExcerpt)}</p>
-        <div class="fl-row" style="gap:8px;flex-wrap:wrap">
-          ${btn("open:" + b.id, (b.floors === 0 ? "开始对话" : "继续对话") + icon("arrow-right", 19), "fl-primary")}
+        <div class="fl-hero-actions">
+          ${btn("open:" + b.id, (b.floors === 0 ? "开始对话" : "继续对话") + icon("arrow-right", 18), "fl-primary")}
           ${btn("details:" + b.id, "角色详情", "fl-soft")}
         </div>
       </div>

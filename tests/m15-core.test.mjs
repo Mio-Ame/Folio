@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import {
   purifyText,
   isCountableMessage,
@@ -9,7 +10,6 @@ import {
 import { createEventBus } from "../src/core/event-bus.js";
 import { createDiagnostics } from "../src/core/diagnostics.js";
 import { createTracker, dateKey } from "../src/core/tracker.js";
-import { openQuickControl } from "../src/views/quick-controls.js";
 
 test("content-purifier strips think, status blocks, code fences, and leading markdown", () => {
   const raw = "<think>推理</think>### 第一章\n---\n【状态栏开始】HP:99【状态栏结束】\n微风拂面。";
@@ -48,17 +48,12 @@ test("event-bus, diagnostics, and tracker work cleanly without DOM", () => {
   tracker.destroy();
 });
 
-test("quick-controls renders in-Folio sheet with explicit native fallback", () => {
-  let title, html;
-  const api = {
-    context: () => ({ mainApi: "openai", onlineStatus: "connected", name1: "旅人" }),
-    sheet: (t, h) => {
-      title = t;
-      html = h;
-    },
-  };
-  openQuickControl(api, "api");
-  assert.equal(title, "API 连接状态");
-  assert.match(html, /native-fallback:api/);
-  assert.match(html, /打开酒馆原生高级面板/);
+test("native escape hatch appears only once at bottom of profile", () => {
+  const shellSrc = fs.readFileSync("src/views/shell.js", "utf8");
+  const ctrlSrc = fs.readFileSync("src/views/controller.js", "utf8");
+  const drawerSrc = fs.readFileSync("src/views/workbench/drawer.js", "utf8");
+  assert.match(shellSrc, /切回原生酒馆/);
+  assert.doesNotMatch(shellSrc, /临时收起到原生酒馆|打开酒馆原生高级面板/);
+  assert.doesNotMatch(ctrlSrc, /临时收起到原生酒馆|打开酒馆原生高级面板/);
+  assert.doesNotMatch(drawerSrc, /临时收起到原生酒馆|打开酒馆原生高级面板/);
 });

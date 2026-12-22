@@ -2,7 +2,8 @@
 body.fl-shell.fl-paper-base {
   background-color: #eef4fb !important;
   --fl-paper: #eef4fb;
-  --fl-tint: #ffffffab;
+  --fl-chat-bg: rgba(255, 255, 255, 0.88);
+  --fl-tint: rgba(255, 255, 255, 0.78);
   --fl-rule: #ffffffdc;
   --fl-ink: #203550;
   --fl-quiet: #546985;
@@ -13,7 +14,8 @@ body.fl-shell.fl-paper-base {
 body.fl-shell.fl-ink-base {
   background-color: #131820 !important;
   --fl-paper: #131820;
-  --fl-tint: #202c3cb8;
+  --fl-chat-bg: rgba(28, 36, 48, 0.92);
+  --fl-tint: rgba(32, 44, 60, 0.84);
   --fl-rule: #ffffff20;
   --fl-ink: #e2ebf8;
   --fl-quiet: #adc0da;
@@ -78,25 +80,44 @@ body.fl-shell.fl-reading #sheld {
   box-shadow: none !important;
   gap: 12px;
 }
-body.fl-shell.fl-reading #sheld :is(#chat, #send_form) {
-  color: var(--fl-ink);
-  border-radius: 23px !important;
-  background: var(--fl-tint) !important;
-  border: 1px solid var(--fl-rule) !important;
-  box-shadow:
-    0 4px 22px #18375a0b,
-    inset 0 1px var(--fl-rule) !important;
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  text-shadow: none;
+.fl-dock-hidden-orig {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+body.fl-shell.fl-reading #chat .welcomePanel,
+body.fl-shell.fl-reading #sheld #option_close_chat {
+  display: none !important;
 }
 body.fl-shell.fl-reading #sheld #chat {
+  color: var(--fl-ink);
+  border-radius: 23px !important;
+  background: var(--fl-chat-bg) !important;
+  border: 1px solid var(--fl-rule) !important;
+  box-shadow:
+    0 4px 18px #18375a0a,
+    inset 0 1px var(--fl-rule) !important;
+  /* Zero backdrop-filter on #chat scroll container to eliminate scroll jank. */
+  contain: layout style;
+  text-shadow: none;
   flex: 1 1 auto;
   max-height: none !important;
   min-height: 0;
   padding: 14px clamp(10px, 2.6vw, 36px);
   scrollbar-width: thin;
   overscroll-behavior: contain;
+}
+body.fl-shell.fl-reading #sheld #send_form {
+  color: var(--fl-ink);
+  border-radius: 23px !important;
+  background: var(--fl-tint) !important;
+  border: 1px solid var(--fl-rule) !important;
+  box-shadow:
+    0 4px 18px #18375a0b,
+    inset 0 1px var(--fl-rule) !important;
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  text-shadow: none;
 }
 body.fl-shell.fl-reading #sheld #form_sheld {
   flex: none;

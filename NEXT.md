@@ -1,27 +1,25 @@
 # Folio（`st-folio`）M1.5 交接文档
 
 ## 当前基线
-- `main` 分支：干净的 **M1.5 界面精修与 10 项 P0 修复版**（`0.1.5-dev.1`，单文件 `index.js`，零 `chunks/` 风险）。
-- `dev` 分支（`origin/dev`）：完整封存了先前已构建的 M2–M4 重型模块草稿（`fdf4f3d`），待界面验收满意后再按需分批合入。
-- 门禁：`npm test` 54/54 通过、`npm run check` 退出码 0、`npm run build` 产出单文件 `dist/st-folio.zip`。
-- dev 诊断悬浮球当前开启（`DEV_QUICK_DIAG_BALL = true`），便于 iOS TauriTavern 实测导出报告。
+- `main` 分支：M1.5 **6 项专项返工修复版**（`0.1.5-dev.1`，单文件 `index.js`，零 `chunks/`）。
+- `dev` 分支（`origin/dev`）：保留先前 M2–M4 草稿（`fdf4f3d`）。
+- 门禁：`npm test` 60/60 通过、`npm run check` 零超限零警告、`npm run build` 单文件构建成功。
+- 诊断球：`DEV_QUICK_DIAG_BALL = true`（发正式版前关闭）。
 
-## 已完成（仅界面与 P0 修复）
-- **P0-01 封面兜底**：立即带酒馆原生缩略图 `src`，后台并发 2 压 600px WebP 并含 JPEG 编码回退（保留 Tauri 同源缓存）。
-- **P0-02 统计与净化**：落地 `content-purifier.js` 公共净化管线，`chat-counts.js` 复用并保持原口径与 `extra.token_count` 准确统计。
-- **P0-03 零闪回原生酒馆**：新增轻量 `quick-controls.js`（预设/世界书/API/人设在 Folio 液态玻璃弹层内直接看/切），底部才留显式原生高级面板入口。
-- **P0-04 系统栏适配**：`stage.js` 检测 TauriTavern 时给 `html`/`body` 挂 `.fl-tt-cover`、同步底色与 `theme-color` 并无参调用 `applyWindowBackdrop()`。
-- **P0-05~P0-10 界面精修**：收纳坞过滤隐藏/`*_wand_container`/包装容器/英文 ID 并支持改名隐藏；iOS 左对齐与 `112px + safe-area` 留白；首页单列「最近在聊」与 3 非重复 KPI/7 日柱状图/年度手账；阅读页完整 Flex 输入胶囊与极简辅助条（重 Roll/插件收纳），隐藏阅读页 FAB；详情页安全 Markdown 渲染；书架 `12/24/36/48/60/全部` 自定义分页；调色盘三档材质一键切换（液态玻璃 / 轻磨砂 / 极简纸面）。
+## 已完成（6 项专项返工）
+- **1. 真可读写 5 Tab 工作台 + 唯一原生急救出口**：删掉「对话快捷控制」二级菜单与全部原生跳转按钮，只在「我的」页最底部保留唯一「切回原生酒馆」。阅读页控制键一步直开 `世界书 | 预设 | API | 人设 | 快照` 工作台，API（接口类型/Base URL/多 Key/模型拉取切换/连接）与世界书（角色书+全局书开关、全部条目展开编辑正文/关键词/绿蓝灯/位置/深度并写回原生）100% 闭环。
+- **2. 性能彻底整改**：剥离 `#chat` 滚动区与列表卡片的 `backdrop-filter`；默认模糊半径降至 `14px` / `saturate(130%)`；移除 `.fl-halo` 实时大半径 `filter: blur(54px)` 改为纯 CSS 渐变；`.fl-card`/`.fl-recent-item`/`#chat` 加 `contain: layout style`；切页/恢复改用 `refreshActive()` 替代全库 `refreshCounts()`；`dockTargets()` 缓存结果避免每次重绘强制重排。
+- **3. Hero 按钮对称**：`继续对话 →` 与 `角色详情` 统一 `42px` 等高、`border-radius: 999px`、居中对齐与移动端等宽；同时修复 `modals.css` 残留的 `.fl-profile .fl-line` 居中覆盖规则。
+- **4. 拦截原生欢迎页**：新增 `welcome-guard.js`（仅 `#chat` `childList` + rAF 节流）及 CSS 隐藏 `.welcomePanel` 与 `#option_close_chat`，无活跃角色或关闭聊天时平滑退回 Folio 书架。
+- **5. 重做插件收纳坞**：折叠态 `#extensionsMenu > *` 正常采集，并采集 `document.body` 角落真实可见第三方悬浮入口（排除 Folio），支持一键触发与可逆「隐藏原生浮标」。
 
 ## 红线
-- 当前阶段聚焦界面打磨，**不往 `main` 堆叠 M2–M4 重型插件模块**。
-- `src/` 单文件 `<= 600` 行；`src/core/` 零 DOM；楼层选择器一律 `#chat .mes`；零全局裸标签 `!important`。
-- 合入正式发布版前须关闭 `src/adapters/diag-ball.js` 的 `DEV_QUICK_DIAG_BALL`。
+- `src/` 单文件 `<= 600` 行（无 450 行警告）；`src/core/` 零 DOM；禁用 `document.body` `subtree: true` 观察器；禁用 `#chat` 滚动区 `backdrop-filter`。
+- 禁止在「我的」页底部之外增加跳原生按钮。
 
 ## 阻塞
-- 尚待你在手机 iOS TauriTavern 上拉取最新 `main` 实测并反馈截图/诊断报告。
+- 待真机（iOS TauriTavern & PC Chrome）复核滚动流畅度、API/世界书读写闭环与插件收纳效果。
 
 ## 下一步
-- 在手机 TauriTavern 更新 `Mio-Ame/Folio` `main` 分支，逐项核对 10 项 P0 与首页/书架/阅读页视觉细节。
-- 发回截图或右下角「诊」悬浮球导出的诊断报告，继续按真机反馈精修界面。
-- 待界面与基础阅读体验完全稳固后，再从 `dev`（`fdf4f3d`）按需挑出并逐步验收 M2–M4 模块。
+- 在手机 TauriTavern 拉取最新 `main` 复测上述 6 项修复并反馈截图或诊断报告。
+- 界面与流畅度确认稳固后，再按需规划下一步功能。

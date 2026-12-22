@@ -76,12 +76,6 @@
     font-size: 14px;
     letter-spacing: 0;
   }
-  .fl-body .fl-story .fl-primary {
-    grid-column: 1/-1;
-    margin: 0;
-    padding: 9px 20px;
-    font-size: 14px;
-  }
   .fl-panorama {
     background-size: auto 54%;
     mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
@@ -182,9 +176,8 @@
   }
 }
 .fl-halo {
-  opacity: 0.14;
-  filter: blur(54px) saturate(170%);
-  mask-image: linear-gradient(90deg, black 55%, transparent);
+  opacity: 0.55;
+  background: radial-gradient(ellipse at 30% 40%, color-mix(in srgb, var(--fl-accent) 24%, transparent), transparent 68%);
 }
 .fl-panorama {
   mask-image:

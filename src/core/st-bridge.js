@@ -336,5 +336,6 @@ export function createBridge({
     start,
     destroy,
     refreshCounts: cache.refresh,
+    refreshActive: cache.refreshActive,
   };
 }

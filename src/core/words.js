@@ -331,6 +331,12 @@ export function createWordCache({
     refresh();
   }
 
+  function refreshActive() {
+    if (!ready || stopped) return;
+    live();
+    changed();
+  }
+
   function destroy() {
     stopped = true;
     clearTimeout(timer);
@@ -342,5 +348,5 @@ export function createWordCache({
     rows.clear();
   }
 
-  return { start, refresh, live, summary, files, enqueue, destroy };
+  return { start, refresh, refreshActive, live, summary, files, enqueue, destroy };
 }

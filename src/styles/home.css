@@ -127,13 +127,17 @@
 }
 .fl-halo {
   position: absolute;
-  left: -3%;
-  top: -18%;
-  width: 52%;
-  filter: blur(42px);
-  opacity: 0.2;
+  left: -8%;
+  top: -22%;
+  width: 60%;
+  height: 120%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fl-accent) 26%, transparent), transparent 68%);
+  opacity: 0.6;
   z-index: -2;
   pointer-events: none;
+}
+.fl-halo img {
+  display: none;
 }
 .fl-panorama {
   position: absolute;
@@ -236,18 +240,6 @@
   color: var(--fl-sub);
   margin-left: -0.45em;
   letter-spacing: 0.03em;
-}
-.fl-body .fl-story .fl-primary {
-  justify-self: start;
-  align-self: end;
-  border-radius: 99px;
-  padding: 10px 24px;
-  gap: 15px;
-  box-shadow:
-    inset 0 1px 2px #fffa,
-    0 4px 11px #17539520;
-  font-size: 16px;
-  margin-top: 14px;
 }
 .fl-numbers {
   display: grid;

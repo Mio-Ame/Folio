@@ -57,7 +57,7 @@ export function nativeTarget(key) {
   };
 }
 
-const names = {
+const KNOWN_NAMES = {
   leftNavDrawerIcon: "预设",
   WIDrawerIcon: "世界书",
   "API-status-top": "API 连接",
@@ -66,81 +66,94 @@ const names = {
   "persona-management-button": "人设管理",
 };
 
+const EXCLUDED_BODY_IDS = new Set([
+  "fl-host",
+  "fl-diag-ball",
+  "fl-diag-refresh",
+  "fl-return",
+  "sheld",
+  "top-bar",
+  "top-settings-holder",
+  "shadow_popup",
+  "toast-container",
+  "bg1",
+  "extensionsMenu",
+  "options",
+]);
+
 function isRawDomId(label) {
   return /^[a-z0-9]+(?:[_-][a-z0-9]+)+$/i.test(label) && !/[\u4e00-\u9fff]/.test(label);
 }
 
-function isElementVisible(el, checkRect) {
-  if (!el || el.hidden || el.getAttribute?.("aria-hidden") === "true") return false;
-  if (el.matches?.("[disabled], [hidden]")) return false;
-  let cs;
-  try {
-    cs = getComputedStyle(el);
-  } catch {
-    return true;
-  }
-  if (cs && (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0")) {
-    return false;
-  }
-  if (checkRect && typeof el.getBoundingClientRect === "function") {
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return false;
-  }
-  return true;
-}
-
 function cleanLabel(el, key) {
-  if (names[key]) return names[key];
+  if (KNOWN_NAMES[key]) return KNOWN_NAMES[key];
   const candidates = [
     el.getAttribute?.("data-folio-label"),
     el.title,
     el.getAttribute?.("aria-label"),
-    el.textContent?.trim(),
+    el.querySelector?.("span, .extension_name, .menu_name")?.textContent,
+    el.textContent,
   ];
   for (const raw of candidates) {
     if (!raw) continue;
     const text = String(raw).replace(/\s+/g, " ").trim();
-    // Reject concatenated multi-line dumps or raw English DOM IDs.
-    if (!text || text.length > 24 || isRawDomId(text)) continue;
+    if (!text || text.length > 28 || isRawDomId(text)) continue;
     return text;
   }
   return "";
 }
 
-export function dockTargets(dockMeta = {}) {
-  const buttons = document.querySelectorAll(
-    '#top-settings-holder .drawer-icon,#top-bar button,#extensionsMenu > div, [data-folio-launcher],body > :is(button,[role="button"],.floating-button,.floatingButton)',
+function clickableLeaf(el) {
+  if (!el) return null;
+  if (el.matches?.("button, a, [role='button'], .list-group-item, .interactable")) return el;
+  return el.querySelector?.("button, a, [role='button'], .interactable") || el;
+}
+
+function isFolioNode(el) {
+  const id = el.id || "";
+  const cls = typeof el.className === "string" ? el.className : "";
+  return (
+    id.startsWith("fl-") ||
+    /(?:^|\s)fl-/.test(cls) ||
+    Boolean(el.closest?.("#fl-host"))
   );
-  const checkRect = (document.body?.offsetWidth || 0) > 0;
+}
+
+function isExplicitlyHiddenItem(el) {
+  if (!el || el.hidden || el.getAttribute?.("aria-hidden") === "true") return true;
+  if (el.matches?.("[disabled], [hidden]")) return true;
+  const inlineDisplay = el.style?.display;
+  if (inlineDisplay === "none") return true;
+  return false;
+}
+
+export function applyDockHiddenOriginals(dockMeta = {}) {
+  if (typeof document === "undefined" || !document.body) return;
+  for (const el of document.body.children || []) {
+    if (isFolioNode(el) || EXCLUDED_BODY_IDS.has(el.id)) continue;
+    const key = el.id || el.title || el.getAttribute?.("aria-label") || "";
+    if (!key) continue;
+    const hideOrig = Boolean(dockMeta?.[key]?.hideOriginal);
+    el.classList?.toggle?.("fl-dock-hidden-orig", hideOrig);
+  }
+}
+
+export function dockTargets(dockMeta = {}) {
   const entries = new Map();
-  for (const el of buttons) {
+  const checkRect = (document.body?.offsetWidth || 0) > 0;
+
+  // Channel A: SillyTavern #extensionsMenu > * (collect even when #extensionsMenu itself is collapsed/hidden!)
+  const menuItems = document.querySelectorAll("#extensionsMenu > *");
+  for (const el of menuItems) {
+    if (isFolioNode(el) || isExplicitlyHiddenItem(el)) continue;
     const id = el.id || "";
     const cls = typeof el.className === "string" ? el.className : "";
-    if (id.startsWith("fl-") || el.closest?.("#fl-host")) continue;
-    if (/(?:^|_)wand_container$/i.test(id) || /(?:^|\s)[^ ]*_wand_container(?:\s|$)/i.test(cls))
+    if (/(?:^|_)wand_container$/i.test(id) && !el.querySelector?.("button, .interactable, a, span"))
       continue;
-    if (!isElementVisible(el, checkRect)) continue;
-    // Skip wrapper containers that only wrap other clickable buttons.
-    if (
-      el.tagName !== "BUTTON" &&
-      el.querySelector?.('button, [role="button"], .interactable')
-    )
-      continue;
-    if (el.parentElement === document.body) {
-      let pos = "";
-      try {
-        pos = getComputedStyle(el).position;
-      } catch {
-        pos = "";
-      }
-      if (pos !== "fixed") continue;
-    }
-    const key =
-      id ||
-      el.closest?.(".drawer")?.id ||
-      el.title ||
-      el.getAttribute?.("aria-label") ||
-      el.textContent?.trim();
+    if (/(?:^|\s)[^ ]*_wand_container(?:\s|$)/i.test(cls) && !el.textContent?.trim()) continue;
+    const target = clickableLeaf(el);
+    if (!target || isFolioNode(target)) continue;
+    const key = id || target.id || el.title || el.getAttribute?.("aria-label") || el.textContent?.trim();
     if (!key || entries.has(key) || key.length > 120) continue;
     const meta = dockMeta?.[key];
     if (meta?.hidden) continue;
@@ -149,11 +162,50 @@ export function dockTargets(dockMeta = {}) {
     entries.set(key, {
       key,
       label: label.slice(0, 24),
+      kind: "menu",
+      canHideOriginal: false,
       run: () => {
-        if (el.isConnected && !el.classList.contains("openIcon")) el.click();
+        if (target.isConnected) target.click();
       },
     });
   }
+
+  // Channel B: Visible 3rd-party fixed floating buttons mounted on document.body
+  for (const el of document.body?.children || []) {
+    if (isFolioNode(el) || EXCLUDED_BODY_IDS.has(el.id)) continue;
+    if (el.matches?.(".drawer-content, .popup, dialog, script, style, link")) continue;
+    let cs;
+    try {
+      cs = getComputedStyle(el);
+    } catch {
+      continue;
+    }
+    if (!cs || cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden")
+      continue;
+    // Do not filter out if WE hid it via fl-dock-hidden-orig so user can still restore it.
+    const isHiddenByUs = el.classList?.contains?.("fl-dock-hidden-orig");
+    if (checkRect && !isHiddenByUs && typeof el.getBoundingClientRect === "function") {
+      const r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 20 || r.width > 120 || r.height > 120) continue;
+    }
+    const key = el.id || el.title || el.getAttribute?.("aria-label") || el.textContent?.trim();
+    if (!key || entries.has(key) || key.length > 120) continue;
+    const meta = dockMeta?.[key];
+    if (meta?.hidden) continue;
+    const label = meta?.alias?.trim() || cleanLabel(el, key) || "悬浮插件";
+    entries.set(key, {
+      key,
+      label: label.slice(0, 24),
+      kind: "floating",
+      canHideOriginal: true,
+      originalHidden: Boolean(meta?.hideOriginal || isHiddenByUs),
+      run: () => {
+        const target = clickableLeaf(el);
+        if (target?.isConnected) target.click();
+      },
+    });
+  }
+
   return [...entries.values()];
 }
 
@@ -167,31 +219,4 @@ export function conflicts() {
   if (find("#st-mate, #stm-root")) found.add("st-mate");
   if (find("#redbird-tools, #redbird-root")) found.add("RedBird-Tools");
   return [...found];
-}
-
-export function coexistenceTargets() {
-  const items = [];
-  const seen = new Set();
-  const add = (id, moduleId, label, kind) => {
-    if (seen.has(id)) return;
-    seen.add(id);
-    items.push({ id, moduleId, label, kind });
-  };
-  for (const el of document.querySelectorAll('script[src*="/extensions/"]')) {
-    const slug = el.src.match(/\/extensions\/(?:third-party\/)?([^/]+)/i)?.[1];
-    if (!slug) continue;
-    if (/worldbook[-_]?organizer/i.test(slug)) {
-      add(slug, "wo-advanced", "独立世界书管理扩展", "worldbook");
-    } else if (/pie[-_]?fontmanager/i.test(slug)) {
-      add(slug, "typography", "独立字体排版扩展", "typography");
-    } else if (/(?:^|-)st-mate$/i.test(slug)) {
-      add(slug, "shell", "同类外壳布局扩展", "shell");
-    } else if (/(?:^|-)redbird-tools$/i.test(slug)) {
-      add(slug, "shell", "同类工具箱扩展", "shell");
-    }
-  }
-  if (find("#wbo-panel, .wbo-dd-pill")) {
-    add("worldbook-organizer", "wo-advanced", "独立世界书管理扩展", "worldbook");
-  }
-  return items;
 }

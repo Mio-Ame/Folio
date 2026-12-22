@@ -4,7 +4,7 @@ import { renderSafeMarkdown } from "./safe-markdown.js";
 import { esc, icon, btn, ib, line, cover, words, arrow } from "./ui.js";
 const pages = ["首页", "书架", "统计", "我的"];
 const navIcons = ["house", "library", "chart-column", "user-round"];
-const quickBtn = (key, name, sign) => line("qc:" + key, icon(sign) + name);
+const wbBtn = (tab, name, sign) => line("wb:" + tab, icon(sign) + name);
 function links(page, mobile) {
   return `<nav class="fl-links ${mobile ? "fl-nav" : "fl-col"}">${pages.map((p, i) => btn("go:" + i, icon(navIcons[i], 23, i === page) + p, page === i ? "fl-on" : "")).join("")}</nav>`;
 }
@@ -121,10 +121,10 @@ function stats(api, books) {
 }
 function profile(api) {
   return `<div class="fl-profile fl-col">
- ${btn("qc:persona", `<span class="fl-row">${icon("user-circle", 40)}<span class="fl-col" style="gap:2px;text-align:left"><b>${esc(api.context().name1 || "我的人设")}</b><small>点击查看或切换当前人设</small></span></span>` + arrow, "fl-person fl-card")}
+ ${btn("wb:persona", `<span class="fl-row">${icon("user-circle", 40)}<span class="fl-col" style="gap:2px;text-align:left"><b>${esc(api.context().name1 || "我的人设")}</b><small>点击切换或编辑人设描述</small></span></span>` + arrow, "fl-person fl-card")}
+ <h3>工作台</h3><section class="fl-card fl-list-card">${wbBtn("worldbook", "世界书", "book-marked") + wbBtn("preset", "预设", "sliders-horizontal") + wbBtn("api", "API 连接", "plug") + wbBtn("persona", "人设", "user-round") + wbBtn("snapshot", "环境快照", "layers")}</section>
  <h3>书架管理</h3><section class="fl-card fl-list-card">${line("shelf-folders", icon("folder-tree") + "分类管理") + line("shelf-settings", icon("sliders-horizontal") + "书架设置") + line("shelf-gallery", icon("images") + "封面图集") + line("storage", icon("stack") + "本地存储与诊断")}</section>
- <h3>酒馆快捷</h3><section class="fl-card fl-list-card">${line("dock", icon("puzzle-piece") + "插件收纳坞") + quickBtn("api", "API 连接", "plug") + quickBtn("world", "世界书", "book-marked") + quickBtn("preset", "预设", "sliders-horizontal") + line("native-fallback:extensions", icon("arrow-square-out") + "扩展管理（原生）")}</section>
- <h3>外观与安全</h3><section class="fl-card fl-list-card">${line("palette", icon("palette") + "调色盘与材质") + line("safe", icon("shield-check") + "安全模式") + line("native:temp", icon("arrow-square-out") + "临时收起到原生酒馆") + line("native:off", icon("log-out") + "关闭 Folio")}</section></div>`;
+ <h3>外观与安全</h3><section class="fl-card fl-list-card">${line("dock", icon("puzzle-piece") + "插件收纳坞") + line("palette", icon("palette") + "调色盘与材质") + line("safe", icon("shield-check") + "安全模式") + line("native:off", icon("log-out") + "关闭 Folio") + line("native:temp", icon("arrow-square-out") + "切回原生酒馆")}</section></div>`;
 }
 export function renderShell(api, shelf) {
   const { page } = api.state;
@@ -157,16 +157,17 @@ export function renderShell(api, shelf) {
   };
 }
 export function showDock(api) {
-  const html = api
-    .targets()
+  api.refreshTargets?.();
+  const list = api.targets();
+  const html = list
     .map((t) => {
       const pinned = api.settings.pins.includes(t.key);
-      return `<div class="fl-row fl-dock-row">${line("launch:" + t.key, esc(t.label)) + btn("dock-rename:" + t.key, icon("square-pen", 17), "fl-icon", "重命名") + btn("dock-hide:" + t.key, icon("eye-off", 17), "fl-icon", "隐藏") + btn("pin:" + t.key, icon("push-pin", 19, pinned), "fl-icon", pinned ? "取消固定" : "固定")}</div>`;
+      return `<div class="fl-row fl-dock-row">${line("launch:" + t.key, esc(t.label)) + (t.canHideOriginal ? btn("dock-hide-orig:" + t.key, icon(t.originalHidden ? "eye" : "eye-off", 17), "fl-icon", t.originalHidden ? "显示原生浮标" : "隐藏原生浮标") : "") + btn("dock-rename:" + t.key, icon("square-pen", 17), "fl-icon", "重命名") + btn("dock-hide:" + t.key, icon("x", 16), "fl-icon", "移出收纳") + btn("pin:" + t.key, icon("push-pin", 19, pinned), "fl-icon", pinned ? "取消固定" : "固定")}</div>`;
     })
     .join("");
   api.sheet(
     "插件收纳坞",
-    `<div class="fl-col" style="gap:6px">${html || '<p class="fl-muted">当前未检测到可见的第三方快捷入口。</p>'}<hr class="fl-hr">${line("dock-reset-hidden", "恢复已隐藏入口")}${line("native-fallback:extensions", "打开酒馆原生扩展管理")}</div>`,
+    `<div class="fl-col" style="gap:6px">${html || '<p class="fl-muted">当前未检测到扩展菜单项或第三方悬浮入口。</p>'}<hr class="fl-hr">${line("dock-reset-hidden", "恢复已隐藏入口与原生浮标")}</div>`,
   );
 }
 export function showDetails(api, id) {

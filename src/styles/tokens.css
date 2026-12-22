@@ -9,7 +9,7 @@
   --fl-card-radius: 24px;
   --fl-card-shadow:
     inset 0 1px 0.5px var(--fl-glint), 0 7px 26px #254e7910, 0 1px 4px #254e7906;
-  --fl-card-blur: 24px;
+  --fl-card-blur: 14px;
   --fl-watermark-opacity: 0.14;
   --fl-read-bg: #faf9f6;
   --fl-read-text: #222;
@@ -43,7 +43,7 @@
 :root[data-fl-active] {
   --fl-glint: rgba(255, 255, 255, 0.9);
   --fl-edge: rgba(255, 255, 255, 0.66);
-  --fl-glass: blur(var(--fl-card-blur)) saturate(185%);
+  --fl-glass: blur(var(--fl-card-blur)) saturate(130%);
   --fl-sub: #435772;
   --fl-soft: color-mix(in srgb, var(--fl-accent) 13%, #ffffff9c);
   --fl-glow:

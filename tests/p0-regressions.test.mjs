@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
 import { openDB } from "../src/core/db.js";
 import { installStage } from "../src/adapters/stage.js";
-import { dockTargets } from "../src/adapters/native.js";
 import { renderSafeMarkdown } from "../src/views/safe-markdown.js";
 import { slicePage } from "../src/views/bookshelf/pager.js";
 
@@ -46,71 +45,6 @@ test("P0-04: TauriTavern stage toggles fl-tt-cover on html/body and restores on 
   assert.ok(!bodyClasses.has("fl-tt-cover"));
   assert.equal(globalThis.document.documentElement.style.backgroundColor, "#111111");
   assert.equal(metaColor, "#ffffff");
-});
-
-test("P0-05: dockTargets filters hidden, wand_container, wrappers, and raw DOM IDs", (t) => {
-  const makeEl = ({
-    id = "",
-    cls = "",
-    tagName = "BUTTON",
-    title = "",
-    text = "",
-    hidden = false,
-    ariaHidden = null,
-    display = "inline-flex",
-    hasChildBtn = false,
-    parent = null,
-  }) => ({
-    id,
-    className: cls,
-    tagName,
-    title,
-    textContent: text,
-    hidden,
-    isConnected: true,
-    parentElement: parent,
-    classList: { contains: () => false },
-    getAttribute: (name) => (name === "aria-hidden" ? ariaHidden : null),
-    matches: (sel) => (sel.includes("[hidden]") && hidden) || false,
-    closest: () => null,
-    querySelector: () => (hasChildBtn ? {} : null),
-    getBoundingClientRect: () => ({ width: 32, height: 32 }),
-    click() {},
-    __cs: { display, visibility: "visible", opacity: "1", position: "static" },
-  });
-
-  const candidates = [
-    makeEl({ id: "leftNavDrawerIcon" }),
-    makeEl({ id: "foo_wand_container", text: "杂项容器" }),
-    makeEl({ id: "hiddenBtn", title: "隐藏按钮", display: "none" }),
-    makeEl({ id: "ariaHiddenBtn", title: "无障碍隐藏", ariaHidden: "true" }),
-    makeEl({ id: "wrapperDiv", tagName: "DIV", title: "外壳", hasChildBtn: true }),
-    makeEl({ id: "my_raw_english_id", text: "my_raw_english_id" }),
-    makeEl({ id: "WIDrawerIcon" }),
-    makeEl({ id: "hidden_by_meta", title: "已隐藏插件" }),
-  ];
-
-  const old = [globalThis.document, globalThis.getComputedStyle];
-  globalThis.document = {
-    body: { offsetWidth: 390 },
-    querySelectorAll: () => candidates,
-  };
-  globalThis.getComputedStyle = (el) => el.__cs;
-  t.after(() => {
-    [globalThis.document, globalThis.getComputedStyle] = old;
-  });
-
-  const items = dockTargets({
-    leftNavDrawerIcon: { alias: "预设中心" },
-    hidden_by_meta: { hidden: true },
-  });
-  assert.deepEqual(
-    items.map((x) => [x.key, x.label]),
-    [
-      ["leftNavDrawerIcon", "预设中心"],
-      ["WIDrawerIcon", "世界书"],
-    ],
-  );
 });
 
 test("P0-09: renderSafeMarkdown renders headings/rules/bold cleanly and escapes XSS", () => {
