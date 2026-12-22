@@ -19,40 +19,16 @@ function quick(b, reading = false) {
 function side(api, books) {
   const fav = api.state.quick;
   const rows = (fav ? books.filter((b) => b.fav) : books).slice(0, 8);
-  return `<div class="fl-logo fl-row"><span class="fl-blue">${icon("book-open", 38, true)}</span>Folio</div>
+  const dark = api.settings?.themeId === "ink";
+  return `<div class="fl-side-head fl-row">
+    ${btn("wb:persona", icon("user-circle", 22) + `<span class="fl-cut">${esc(api.context().name1 || "我的人设")}</span>`, "fl-side-persona fl-grow", "切换当前人设")}
+    ${ib("read:switch", "search", "快捷搜卡", 18)}
+    ${ib("side-toggle", "panels-top-left", "收起侧栏", 18)}
+  </div>
  ${links(api.state.page, false)}
  <div class="fl-switch fl-row">${btn("quick:0", "最近在聊", fav ? "" : "fl-on")}·${btn("quick:1", "收藏", fav ? "fl-on" : "")}</div>
  <div class="fl-grow fl-scroll">${rows.map((b) => quick(b, api.state.reading)).join("") || "<small>暂无角色</small>"}</div>
- <footer class="fl-sidefoot fl-between">${btn("go:3", icon("user-circle", 28) + esc(api.context().name1 || "我的"), "fl-cut") + ib("dock", "puzzle-piece", "插件收纳坞")}</footer>`;
-}
-function home(api, books) {
-  if (!books.length)
-    return `<section class="fl-card fl-ink fl-empty fl-col"><h2>第一本故事</h2><p>从酒馆导入角色卡，或创建一个新角色。</p>${btn("native:import", "导入角色卡", "fl-primary") + btn("native:create", "新建角色卡", "fl-soft")}</section>`;
-  const i = api.state.slide % Math.min(5, books.length),
-    b = books[i];
-  const stats = [
-    ["stack", b.floors == null ? "楼层待统计" : b.floors + " 楼"],
-    ["book-open", words(b)],
-    ["clock", lastTime(b)],
-  ];
-  return `<div class="fl-home fl-col">
- <section class="fl-card fl-current">
- ${cover(b, "fl-halo")}<div class="fl-panorama"></div>
- <div class="fl-between fl-herotop"><h2 class="fl-row"><span class="fl-blue">${icon("book-open", 24, true)}</span>正在继续的故事</h2>
- <div class="fl-row fl-stepper">${books.length > 1 ? ib("slide:-1", "chevron-left", "上一位角色", 18) + ib("slide:1", "chevron-right", "下一位角色", 18) : ""}</div></div>
- <div class="fl-story">
- ${btn("details:" + b.id, cover(b, "fl-cover fl-hero"), "fl-hardcover", b.name + " · 查看详情")}
- <div class="fl-blurb">${btn("details:" + b.id, esc(b.name), "fl-name fl-cut")}<p class="fl-cut">${esc(b.file || "新对话")}</p></div>
- <div class="fl-badges">${stats.map(([n, t]) => `<span>${icon(n, 16)}${t}</span>`).join("")}</div>
- <p class="fl-quote">${esc((b.quote || b.desc || "翻开故事，开始对话。").slice(0, 90))}</p>
- ${btn("open:" + b.id, (b.floors === 0 ? "开始对话" : "继续对话") + icon("arrow-right", 19), "fl-primary")}
- </div></section>
- ${summary(books)}
- <section class="fl-card"><div class="fl-between"><h2>最近在聊</h2>${btn("go:1", "查看书架" + arrow, "fl-blue")}</div>
- <div class="fl-recent">${books
-   .slice(0, 6)
-   .map((b) => quick(b))
-   .join("")}</div></section></div>`;
+ <footer class="fl-sidefoot fl-between">${ib("dark", dark ? "sun" : "moon", "切换明暗模式", 20) + ib("palette", "palette", "调色盘与材质", 20) + ib("dock", "puzzle-piece", "插件收纳坞", 20)}</footer>`;
 }
 function summary(books) {
   return `<div class="fl-numbers">${[
@@ -149,9 +125,12 @@ export function renderShell(api, shelf) {
     () => profile(api),
   ][page]();
   const pins = api.targets().filter((t) => api.settings.pins.includes(t.key));
+  const expandBtn = api.settings?.sideCollapsed
+    ? btn("side-toggle", icon("panels-top-left", 18), "fl-icon fl-desktop-only", "展开侧栏")
+    : "";
   return {
     sidebar,
-    content: `<div class="fl-stage"><main class="fl-main"><header class="fl-heading fl-between"><h1>${pages[page]}</h1><div class="fl-row">${head}</div></header>
+    content: `<div class="fl-stage"><main class="fl-main"><header class="fl-heading fl-between"><div class="fl-row">${expandBtn}<h1>${pages[page]}</h1></div><div class="fl-row">${head}</div></header>
  ${pins.length ? '<div class="fl-pins fl-row fl-scroll">' + pins.map((t) => btn("launch:" + t.key, esc(t.label), "fl-soft")).join("") + "</div>" : ""}
  ${main}</main></div>${links(page, true)}${api.settings.hide ? "" : btn("palette", icon("palette", 26), "fl-float", "调色盘")}`,
   };

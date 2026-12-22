@@ -208,7 +208,11 @@ export function controller(services) {
     host.dataset.flDark = +dark;
     host.dataset.flMaterial = mat;
     host.dataset.flView = state.reading ? "reading" : "folio";
-    services.stageMode(true, state.reading, dark, surfaceHex);
+    host.dataset.flSideCollapsed = settings.sideCollapsed ? "1" : "0";
+    services.stageMode(true, state.reading, dark, surfaceHex, {
+      passThrough: Boolean(settings.passThroughHostTheme),
+      sidebarCollapsed: Boolean(settings.sideCollapsed),
+    });
     if (settings.accent && /^#[0-9a-f]{6}$/i.test(settings.accent))
       host.style.setProperty("--fl-accent", settings.accent);
     else host.style.removeProperty("--fl-accent");
@@ -244,6 +248,7 @@ export function controller(services) {
       `<div class="fl-segment" style="margin-bottom:10px">${MATERIALS.map(([id, label]) => btn("mat:" + id, label, mat === id ? "fl-on" : "")).join("")}</div>` +
         `<div class="fl-colors fl-between">${["#2f74b5", "#397361", "#875636", "#9d5973", "#72609a", "#455363"].map((c) => btn("color:" + c, c === settings.accent ? icon("check", 18) : "", "", c).replace("<button ", '<button style="background:' + c + '" ')).join("")}</div>` +
         line("dark", icon("moon") + "深色模式", icon(settings.themeId === "ink" ? "toggle-right" : "toggle-left", 28)) +
+        line("passthrough", icon("blend") + "透传外部酒馆美化", icon(settings.passThroughHostTheme ? "toggle-right" : "toggle-left", 28)) +
         line("hide", settings.hide ? "显示悬浮调色盘" : "隐藏悬浮调色盘") +
         line("dock", icon("puzzle-piece") + "插件收纳坞") +
         line("diag-export", icon("download") + "导出脱敏诊断报告"),
@@ -256,6 +261,24 @@ export function controller(services) {
     if (name.startsWith("shelf-")) return shelf.action(name, v, el);
     if (name === "read") return readAction(api, v);
     if (name === "wb") return workbench.open(v);
+    if (name === "wb-close") return workbench.close();
+    if (name === "passthrough") {
+      settings.passThroughHostTheme = !settings.passThroughHostTheme;
+      save();
+      draw();
+      if (modal.childElementCount) palette();
+      notify(
+        settings.passThroughHostTheme
+          ? "已开启透传外部酒馆美化"
+          : "已切回 Folio 纸书隔离模式",
+      );
+      return;
+    }
+    if (name === "side-toggle") {
+      settings.sideCollapsed = !settings.sideCollapsed;
+      save();
+      return draw();
+    }
     if (name === "mat") {
       settings.material = v;
       save();

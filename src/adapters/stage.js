@@ -16,6 +16,60 @@ export function installStage(signal, css) {
   const prevThemeColor = themeMeta?.getAttribute?.("content") ?? null;
   let last = "";
   let backdrop;
+  let internalMove = false;
+  let headObserver = null;
+  let activePaperMode = false;
+  const savedCustomDisabled = new WeakMap();
+  const trackedCustomStyles = new Set();
+
+  function ensureStageStyleLast() {
+    if (!document.head || document.head.lastElementChild === style) return;
+    internalMove = true;
+    try {
+      document.head.append(style);
+    } finally {
+      internalMove = false;
+    }
+  }
+
+  // Non-destructively disable SillyTavern's live #custom-style element without
+  // mutating powerUserSettings.custom_css or #customCSS.value.
+  function suppressCustomStyle(on) {
+    if (on) {
+      const cs = document.getElementById?.("custom-style");
+      if (!cs) return;
+      if (!savedCustomDisabled.has(cs)) {
+        savedCustomDisabled.set(cs, Boolean(cs.disabled));
+        trackedCustomStyles.add(cs);
+      }
+      cs.disabled = true;
+      return;
+    }
+    for (const cs of trackedCustomStyles) {
+      cs.disabled = savedCustomDisabled.get(cs) ?? false;
+      savedCustomDisabled.delete(cs);
+    }
+    trackedCustomStyles.clear();
+    const cs = document.getElementById?.("custom-style");
+    if (cs && cs.disabled && !savedCustomDisabled.has(cs)) {
+      cs.disabled = false;
+    }
+  }
+
+  function syncHeadObserver(on) {
+    if (!on) {
+      headObserver?.disconnect?.();
+      headObserver = null;
+      return;
+    }
+    if (headObserver || typeof MutationObserver !== "function" || !document.head) return;
+    headObserver = new MutationObserver(() => {
+      if (internalMove || !activePaperMode || signal.aborted) return;
+      suppressCustomStyle(true);
+      ensureStageStyleLast();
+    });
+    headObserver.observe(document.head, { childList: true });
+  }
 
   function applyTauriBackdrop(active, dark, surfaceHex) {
     html?.classList?.toggle("fl-tt-cover", active);
@@ -36,11 +90,26 @@ export function installStage(signal, css) {
     backdrop.then((module) => module.applyWindowBackdrop?.()).catch(() => {});
   }
 
-  function render(active, reading, dark, surfaceHex = "") {
+  function render(active, reading, dark, surfaceHex = "", options = {}) {
     const next = active ? (dark ? "fl-ink-base" : "fl-paper-base") : "";
-    const stateKey = `${next}|${surfaceHex}`;
+    const paperMode = Boolean(active && !options.passThrough);
+    const sideCollapsed = Boolean(active && options.sidebarCollapsed);
+    const stateKey = `${next}|${surfaceHex}|${paperMode}|${sideCollapsed}`;
     body.classList.toggle("fl-shell", active);
     body.classList.toggle("fl-reading", active && reading);
+    body.classList.toggle("fl-side-collapsed", sideCollapsed);
+    html?.classList?.toggle("fl-paper-mode", paperMode);
+    html?.classList?.toggle("fl-paper-dark", paperMode && dark);
+    html?.classList?.toggle("fl-paper-light", paperMode && !dark);
+    if (paperMode !== activePaperMode) {
+      activePaperMode = paperMode;
+      suppressCustomStyle(paperMode);
+      syncHeadObserver(paperMode);
+      if (paperMode) ensureStageStyleLast();
+    } else if (paperMode) {
+      suppressCustomStyle(true);
+      ensureStageStyleLast();
+    }
     if (stateKey === last) return;
     last = stateKey;
     body.classList.toggle("fl-ink-base", next === "fl-ink-base");
@@ -51,10 +120,17 @@ export function installStage(signal, css) {
   signal.addEventListener(
     "abort",
     () => {
+      activePaperMode = false;
+      syncHeadObserver(false);
+      suppressCustomStyle(false);
       render(false, false, false);
+      html?.classList?.toggle?.("fl-paper-mode", false);
+      html?.classList?.toggle?.("fl-paper-dark", false);
+      html?.classList?.toggle?.("fl-paper-light", false);
       html?.classList?.toggle?.("fl-tt-cover", false);
       body.classList.toggle("fl-tt-cover", false);
       body.classList.toggle("fl-pure-reading", false);
+      body.classList.toggle("fl-side-collapsed", false);
       style.remove();
     },
     { once: true },

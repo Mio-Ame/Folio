@@ -96,6 +96,7 @@ function startUI(s) {
       enabled: Boolean(settings.enabled),
       paged: settings.shelf?.paged !== false,
       pageSize: settings.shelf?.pageSize ?? 24,
+      passThroughHostTheme: Boolean(settings.passThroughHostTheme),
     }),
   }));
   const bridge = (s.bridge = createBridge({

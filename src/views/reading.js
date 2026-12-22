@@ -31,8 +31,11 @@ export function readingBar(api, books) {
   );
   const title = esc(current?.name || ctx.name2 || "对话");
   const info = current ? currentStats(current) : "快捷切卡";
+  const expandBtn = api.settings?.sideCollapsed
+    ? btn("side-toggle", icon("panels-top-left", 18), "fl-icon fl-desktop-only", "展开侧栏")
+    : "";
   return `<header class="fl-reading-bar">
- ${ib("go:1", "arrow-left", "返回书架")}
+ ${expandBtn}${ib("go:1", "arrow-left", "返回书架")}
  ${btn(
    "read:switch",
    '<span class="fl-cut">' +
@@ -84,60 +87,6 @@ export function filterQuick(api, query) {
   if (!results) return;
   results.innerHTML = quickRows(api, query);
   api.refreshCovers();
-}
-function controls(api) {
-  const ctx = api.context();
-  const preset = Array.from(
-    document.querySelectorAll("select[data-preset-manager-for]"),
-  ).find((el) => el.dataset.presetManagerFor === ctx.mainApi);
-  const activeWorlds = document.querySelector("#world_info")?.selectedOptions;
-  const entries = [
-    [
-      "api",
-      "plug",
-      "API 连接",
-      ctx.onlineStatus === "no_connection"
-        ? "未连接"
-        : ctx.onlineStatus || ctx.mainApi,
-    ],
-    [
-      "preset",
-      "sliders-horizontal",
-      "预设",
-      preset?.selectedOptions?.[0]?.textContent,
-    ],
-    [
-      "world",
-      "book-open",
-      "世界书",
-      activeWorlds?.length
-        ? activeWorlds.length + " 本全局启用"
-        : "全局与角色绑定",
-    ],
-    ["persona", "user-circle", "人设", ctx.name1],
-  ];
-  const current = ctx.characters?.[ctx.characterId];
-  return api.sheet(
-    "对话快捷控制",
-    (current
-      ? line("details:" + current.avatar, icon("books") + "角色与存档")
-      : "") +
-      '<p class="fl-control-hint">打开酒馆原生面板</p>' +
-      entries
-        .map(([key, sign, name, status]) =>
-          line(
-            "qc:" + key,
-            icon(sign) + name,
-            '<small class="fl-cut fl-line-val">' +
-              esc(status || "查看") +
-              "</small>" +
-              icon("chevron-right", 16),
-          ),
-        )
-        .join("") +
-      line("dock", icon("puzzle-piece") + "插件收纳坞") +
-      line("native:temp", icon("arrow-square-out") + "临时收起到原生酒馆"),
-  );
 }
 function directory(api, offset = 0) {
   const rows = api.context().chat || [];

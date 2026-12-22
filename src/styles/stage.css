@@ -1,25 +1,88 @@
 /* Only the active session owns these light-DOM rules. */
+html.fl-paper-mode.fl-paper-light {
+  color-scheme: light;
+  --fl-read-bg: #eef4fb;
+  --fl-read-surface: rgba(255, 255, 255, 0.94);
+  --fl-read-input-bg: rgba(255, 255, 255, 0.95);
+  --fl-read-text: #1d2f47;
+  --fl-read-muted: #526782;
+  --fl-read-quote: #1e5f99;
+  --fl-read-em: #4a607a;
+  --fl-read-border: rgba(28, 52, 84, 0.12);
+  --fl-read-user-bg: rgba(47, 116, 181, 0.08);
+  --SmartThemeBodyColor: var(--fl-read-text) !important;
+  --SmartThemeQuoteColor: var(--fl-read-quote) !important;
+  --SmartThemeEmColor: var(--fl-read-em) !important;
+  --SmartThemeUnderlineColor: var(--fl-read-quote) !important;
+  --SmartThemeBlurTintColor: var(--fl-read-surface) !important;
+  --SmartThemeChatTintColor: var(--fl-read-bg) !important;
+  --SmartThemeUserMesBlurTintColor: var(--fl-read-user-bg) !important;
+  --SmartThemeBotMesBlurTintColor: transparent !important;
+  --SmartThemeBorderColor: var(--fl-read-border) !important;
+  --SmartThemeShadowColor: transparent !important;
+  --SmartThemeFastUIBGColor: var(--fl-read-surface) !important;
+  --white20a: rgba(24, 43, 67, 0.16) !important;
+  --white30a: rgba(24, 43, 67, 0.28) !important;
+  --white50a: rgba(24, 43, 67, 0.48) !important;
+  --white60a: rgba(24, 43, 67, 0.62) !important;
+  --white70a: rgba(24, 43, 67, 0.74) !important;
+}
+html.fl-paper-mode.fl-paper-dark {
+  color-scheme: dark;
+  --fl-read-bg: #131820;
+  --fl-read-surface: #1b222e;
+  --fl-read-input-bg: #1f2735;
+  --fl-read-text: #e6eef9;
+  --fl-read-muted: #a6b7ce;
+  --fl-read-quote: #8ec5f8;
+  --fl-read-em: #b5c6dc;
+  --fl-read-border: rgba(255, 255, 255, 0.12);
+  --fl-read-user-bg: rgba(108, 180, 245, 0.12);
+  --SmartThemeBodyColor: var(--fl-read-text) !important;
+  --SmartThemeQuoteColor: var(--fl-read-quote) !important;
+  --SmartThemeEmColor: var(--fl-read-em) !important;
+  --SmartThemeUnderlineColor: var(--fl-read-quote) !important;
+  --SmartThemeBlurTintColor: var(--fl-read-surface) !important;
+  --SmartThemeChatTintColor: var(--fl-read-bg) !important;
+  --SmartThemeUserMesBlurTintColor: var(--fl-read-user-bg) !important;
+  --SmartThemeBotMesBlurTintColor: transparent !important;
+  --SmartThemeBorderColor: var(--fl-read-border) !important;
+  --SmartThemeShadowColor: transparent !important;
+  --SmartThemeFastUIBGColor: var(--fl-read-surface) !important;
+  --white20a: rgba(255, 255, 255, 0.2) !important;
+  --white30a: rgba(255, 255, 255, 0.3) !important;
+  --white50a: rgba(255, 255, 255, 0.5) !important;
+  --white60a: rgba(255, 255, 255, 0.6) !important;
+  --white70a: rgba(255, 255, 255, 0.7) !important;
+}
+html.fl-paper-mode iframe {
+  color-scheme: only light;
+}
+html.fl-paper-mode body.fl-shell.fl-reading :is(#chat, #send_form, #form_sheld, #chat .mes) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 body.fl-shell.fl-paper-base {
   background-color: #eef4fb !important;
   --fl-paper: #eef4fb;
-  --fl-chat-bg: rgba(255, 255, 255, 0.88);
-  --fl-tint: rgba(255, 255, 255, 0.78);
-  --fl-rule: #ffffffdc;
-  --fl-ink: #203550;
-  --fl-quiet: #546985;
-  --fl-quote: #286998;
+  --fl-chat-bg: rgba(255, 255, 255, 0.94);
+  --fl-tint: rgba(255, 255, 255, 0.95);
+  --fl-rule: rgba(28, 52, 84, 0.12);
+  --fl-ink: #1d2f47;
+  --fl-quiet: #526782;
+  --fl-quote: #1e5f99;
   --fl-sky: #cee2fa;
   --fl-warm: #fff4de;
 }
 body.fl-shell.fl-ink-base {
   background-color: #131820 !important;
   --fl-paper: #131820;
-  --fl-chat-bg: rgba(28, 36, 48, 0.92);
-  --fl-tint: rgba(32, 44, 60, 0.84);
-  --fl-rule: #ffffff20;
-  --fl-ink: #e2ebf8;
-  --fl-quiet: #adc0da;
-  --fl-quote: #93c8f4;
+  --fl-chat-bg: #1b222e;
+  --fl-tint: #1f2735;
+  --fl-rule: rgba(255, 255, 255, 0.12);
+  --fl-ink: #e6eef9;
+  --fl-quiet: #a6b7ce;
+  --fl-quote: #8ec5f8;
   --fl-sky: #243950;
   --fl-warm: #242a34;
 }
@@ -43,6 +106,11 @@ body.fl-shell.fl-reading {
   --fl-stage-right: 20px;
   --fl-stage-top: calc(env(safe-area-inset-top, 0px) + 94px);
   --fl-stage-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+@media (min-width: 1024px) {
+  body.fl-shell.fl-reading.fl-side-collapsed {
+    --fl-stage-left: 24px;
+  }
 }
 body.fl-shell.fl-reading #sheld {
   --sheldWidth: min(
@@ -80,6 +148,13 @@ body.fl-shell.fl-reading #sheld {
   box-shadow: none !important;
   gap: 12px;
 }
+html.fl-paper-mode body.fl-shell.fl-reading #sheld::before,
+html.fl-paper-mode body.fl-shell.fl-reading #sheld::after,
+html.fl-paper-mode body.fl-shell.fl-reading #chat::before,
+html.fl-paper-mode body.fl-shell.fl-reading #chat::after {
+  display: none !important;
+  background: none !important;
+}
 .fl-dock-hidden-orig {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -107,6 +182,39 @@ body.fl-shell.fl-reading #sheld #chat {
   scrollbar-width: thin;
   overscroll-behavior: contain;
 }
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat {
+  color: var(--fl-read-text) !important;
+  background: var(--fl-read-surface) !important;
+  border-color: var(--fl-read-border) !important;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes {
+  background: transparent !important;
+  border-color: var(--fl-read-border) !important;
+  color: var(--fl-read-text) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes[is_user="true"] {
+  background: var(--fl-read-user-bg) !important;
+  border-radius: 14px;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes .name_text,
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes .mes_text {
+  color: var(--fl-read-text) !important;
+}
+/* Exempt embedded card widgets (inline [style], details, table, iframe) from prose color override. */
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes .mes_text :is(p, li, blockquote):not([style]):not([style] *):not(details *):not(table *) {
+  color: var(--fl-read-text) !important;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes .mes_text q:not([style]):not([style] *) {
+  color: var(--fl-read-quote) !important;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes .mes_text em:not([style]):not([style] *) {
+  color: var(--fl-read-em) !important;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #chat .mes :is(.mes_buttons, .extraMesButtons, .swipe_left, .swipe_right, .swipes-counter, .timestamp) {
+  color: var(--fl-read-muted);
+}
 body.fl-shell.fl-reading #sheld #send_form {
   color: var(--fl-ink);
   border-radius: 23px !important;
@@ -115,9 +223,12 @@ body.fl-shell.fl-reading #sheld #send_form {
   box-shadow:
     0 4px 18px #18375a0b,
     inset 0 1px var(--fl-rule) !important;
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
   text-shadow: none;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #send_form {
+  color: var(--fl-read-text) !important;
+  background: var(--fl-read-input-bg) !important;
+  border-color: var(--fl-read-border) !important;
 }
 body.fl-shell.fl-reading #sheld #form_sheld {
   flex: none;
@@ -138,8 +249,19 @@ body.fl-shell.fl-reading #sheld #send_textarea {
   background: transparent;
   max-height: 32dvh;
 }
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #send_textarea {
+  color: var(--fl-read-text) !important;
+  background: transparent !important;
+  caret-color: var(--fl-read-quote);
+}
 body.fl-shell.fl-reading #sheld #send_textarea::placeholder {
   color: var(--fl-quiet);
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #send_textarea::placeholder {
+  color: var(--fl-read-muted) !important;
+}
+html.fl-paper-mode body.fl-shell.fl-reading #sheld #send_form :is(.interactable, #send_but, #mes_stop, #options_button, #extensionsMenuButton) {
+  color: var(--fl-read-text);
 }
 body.fl-shell.fl-reading #sheld #rightSendForm {
   display: flex;

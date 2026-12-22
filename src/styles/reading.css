@@ -58,6 +58,11 @@
   -webkit-backdrop-filter: var(--fl-glass);
   backdrop-filter: var(--fl-glass);
 }
+@media (min-width: 1024px) {
+  :host([data-fl-side-collapsed="1"]) .fl-reading-bar {
+    left: 24px;
+  }
+}
 .fl-body .fl-reading-bar .fl-icon {
   flex: none;
   width: 40px;
