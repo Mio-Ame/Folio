@@ -35,7 +35,7 @@
   backdrop-filter: var(--fl-glass);
 }
 .fl-body .fl-sheet {
-  background: color-mix(in srgb, var(--fl-bg-popup) 60%, var(--fl-bg-card));
+  background: var(--fl-bg-popup);
 }
 .fl-sheet > header {
   background: transparent;

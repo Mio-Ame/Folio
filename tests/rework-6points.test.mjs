@@ -213,3 +213,25 @@ test("Fix 5: dockTargets collects collapsed #extensionsMenu items and 3rd-party 
     [globalThis.document, globalThis.getComputedStyle] = old;
   }
 });
+
+test("Hotfix: workbench pointer-events, Escape close, tab clipping, Hero seam, and dark mode contrast", () => {
+  const readingCss = fs.readFileSync("src/styles/reading.css", "utf8");
+  assert.match(readingCss, /\.fl-wb-backdrop,\s*\.fl-wb-drawer\)\s*\{\s*pointer-events:\s*auto/);
+
+  const drawerJs = fs.readFileSync("src/views/workbench/drawer.js", "utf8");
+  assert.match(drawerJs, /addEventListener\?\.\("keydown",\s*onWindowKeyDown/);
+  assert.match(drawerJs, /removeEventListener\?\.\("keydown",\s*onWindowKeyDown/);
+
+  const homeJs = fs.readFileSync("src/views/home.js", "utf8");
+  assert.doesNotMatch(homeJs, /cover\(b,\s*"fl-halo"\)/);
+  assert.match(homeJs, /class="fl-halo"/);
+
+  const tokensCss = fs.readFileSync("src/styles/tokens.css", "utf8");
+  assert.match(tokensCss, /--fl-accent:\s*#6cb4f5/);
+  assert.match(tokensCss, /--fl-bg-popup:\s*rgba\(22,\s*28,\s*38,\s*0\.92\)/);
+
+  const polishCss = fs.readFileSync("src/styles/polish.css", "utf8");
+  assert.match(polishCss, /background:\s*rgba\(0,\s*0,\s*0,\s*0\.56\)/);
+  assert.match(polishCss, /\.fl-art\.fl-img-ok \.fl-letter\s*\{\s*display:\s*none/);
+  assert.match(polishCss, /\.fl-wb-tabs\s*\{[^}]*flex:\s*none/);
+});

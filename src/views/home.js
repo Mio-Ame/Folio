@@ -99,7 +99,7 @@ export function renderHome(api, books) {
 
   return `<div class="fl-home fl-col">
     <section class="fl-card fl-current">
-      ${cover(b, "fl-halo")}<div class="fl-panorama"></div>
+      <div class="fl-halo" aria-hidden="true"></div><div class="fl-panorama" aria-hidden="true"></div>
       <div class="fl-between fl-herotop">
         <h2 class="fl-row"><span class="fl-blue">${icon("book-open", 24, true)}</span>正在继续的故事</h2>
         <div class="fl-row fl-stepper">${books.length > 1 ? ib("slide:-1", "chevron-left", "上一位角色", 18) + ib("slide:1", "chevron-right", "下一位角色", 18) : ""}</div>

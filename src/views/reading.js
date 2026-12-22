@@ -45,7 +45,13 @@ export function readingBar(api, books) {
    "fl-reading-name",
    "快捷切卡 · " + (current?.name || "对话"),
  )}
- ${ib("read:toc", "list", "目录")}${ib("read:controls", "sliders-horizontal", "对话快捷控制")}${ib("palette", "palette", "调色盘")}
+ <div class="fl-reading-tools">
+   ${btn("wb:worldbook", icon("book-marked", 16) + "<span>世界书</span>", "fl-reading-tool", "世界书")}
+   ${btn("wb:preset", icon("sliders-horizontal", 16) + "<span>预设</span>", "fl-reading-tool", "预设")}
+   ${btn("wb:api", icon("plug", 16) + "<span>API</span>", "fl-reading-tool", "API")}
+   ${btn("wb:persona", icon("user-round", 16) + "<span>人设</span>", "fl-reading-tool", "人设")}
+ </div>
+ ${ib("read:toc", "list", "目录")}${ib("palette", "palette", "调色盘")}
  </header>`;
 }
 function quickRows(api, query) {

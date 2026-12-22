@@ -2840,9 +2840,10 @@ function createCovers({
     return observers.get(container);
   }
   function forget(img) {
-    const { observer, recover } = tracked.get(img);
+    const { observer, recover, onLoad } = tracked.get(img);
     observer?.unobserve?.(img);
     img.removeEventListener?.("error", recover);
+    if (onLoad) img.removeEventListener?.("load", onLoad);
     tracked.delete(img);
     visible2.delete(img);
     for (const targets of pending.values()) targets.delete(img);
@@ -2858,10 +2859,13 @@ function createCovers({
       if (!images.has(img)) forget(img);
     }
     for (const img of images) {
-      let recover = function() {
+      let onLoad = function() {
+        img.parentElement?.classList?.add?.("fl-img-ok");
+      }, recover = function() {
         if (thumb && img.src.startsWith("blob:") && img.getAttribute("src") !== thumb) {
           img.src = thumb;
         } else {
+          img.parentElement?.classList?.remove?.("fl-img-ok");
           img.removeAttribute("src");
         }
       };
@@ -2871,9 +2875,11 @@ function createCovers({
       if (tracked.has(img)) forget(img);
       const observer = observerFor(container);
       const thumb = img.getAttribute?.("src");
-      tracked.set(img, { observer, container, recover });
+      tracked.set(img, { observer, container, recover, onLoad });
+      img.addEventListener?.("load", onLoad);
       img.addEventListener?.("error", recover);
-      if (thumb && img.complete && !img.naturalWidth) recover();
+      if (img.complete && img.naturalWidth > 0) onLoad();
+      else if (thumb && img.complete && !img.naturalWidth) recover();
       if (observer) observer.observe(img);
       else {
         visible2.add(img);
@@ -3149,7 +3155,13 @@ function readingBar(api, books) {
     "fl-reading-name",
     "\u5FEB\u6377\u5207\u5361 \xB7 " + (current?.name || "\u5BF9\u8BDD")
   )}
- ${ib("read:toc", "list", "\u76EE\u5F55")}${ib("read:controls", "sliders-horizontal", "\u5BF9\u8BDD\u5FEB\u6377\u63A7\u5236")}${ib("palette", "palette", "\u8C03\u8272\u76D8")}
+ <div class="fl-reading-tools">
+   ${btn("wb:worldbook", icon("book-marked", 16) + "<span>\u4E16\u754C\u4E66</span>", "fl-reading-tool", "\u4E16\u754C\u4E66")}
+   ${btn("wb:preset", icon("sliders-horizontal", 16) + "<span>\u9884\u8BBE</span>", "fl-reading-tool", "\u9884\u8BBE")}
+   ${btn("wb:api", icon("plug", 16) + "<span>API</span>", "fl-reading-tool", "API")}
+   ${btn("wb:persona", icon("user-round", 16) + "<span>\u4EBA\u8BBE</span>", "fl-reading-tool", "\u4EBA\u8BBE")}
+ </div>
+ ${ib("read:toc", "list", "\u76EE\u5F55")}${ib("palette", "palette", "\u8C03\u8272\u76D8")}
  </header>`;
 }
 function quickRows(api, query) {
@@ -3953,8 +3965,18 @@ function createWorkbenchDrawer(api) {
     }
     return hostEl;
   }
+  function onWindowKeyDown(e) {
+    if (e.key === "Escape" && activeTab) {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+  }
   function close() {
     activeTab = "";
+    if (typeof window !== "undefined") {
+      window.removeEventListener?.("keydown", onWindowKeyDown, true);
+    }
     if (hostEl) hostEl.innerHTML = "";
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("fl-wb-open", false);
@@ -3973,6 +3995,10 @@ function createWorkbenchDrawer(api) {
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("fl-wb-open", true);
     }
+    if (typeof window !== "undefined") {
+      window.removeEventListener?.("keydown", onWindowKeyDown, true);
+      window.addEventListener?.("keydown", onWindowKeyDown, true);
+    }
     el.innerHTML = `<div class="fl-wb-backdrop">
       <section class="fl-wb-drawer" role="dialog" aria-modal="true" aria-label="Folio \u5DE5\u4F5C\u53F0">
         <header class="fl-wb-head fl-between">
@@ -3986,15 +4012,22 @@ function createWorkbenchDrawer(api) {
       </section>
     </div>`;
     const backdrop = el.querySelector(".fl-wb-backdrop");
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) close();
+    backdrop?.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        e.stopPropagation();
+        close();
+      }
     });
-    el.querySelector(".fl-wb-head").addEventListener("click", (e) => {
-      if (e.target.closest('[data-act="wb-close"]')) close();
+    el.querySelector(".fl-wb-head")?.addEventListener("click", (e) => {
+      if (e.target.closest('[data-act="wb-close"]')) {
+        e.stopPropagation();
+        close();
+      }
     });
-    el.querySelector(".fl-wb-tabs").addEventListener("click", (e) => {
+    el.querySelector(".fl-wb-tabs")?.addEventListener("click", (e) => {
       const target = e.target.closest("[data-act]");
       if (!target) return;
+      e.stopPropagation();
       const next = target.dataset.act.replace(/^wb-tab:/, "");
       if (next && next !== activeTab) open(next);
     });
@@ -5215,7 +5248,7 @@ function renderHome(api, books) {
   }).join("");
   return `<div class="fl-home fl-col">
     <section class="fl-card fl-current">
-      ${cover(b, "fl-halo")}<div class="fl-panorama"></div>
+      <div class="fl-halo" aria-hidden="true"></div><div class="fl-panorama" aria-hidden="true"></div>
       <div class="fl-between fl-herotop">
         <h2 class="fl-row"><span class="fl-blue">${icon("book-open", 24, true)}</span>\u6B63\u5728\u7EE7\u7EED\u7684\u6545\u4E8B</h2>
         <div class="fl-row fl-stepper">${books.length > 1 ? ib("slide:-1", "chevron-left", "\u4E0A\u4E00\u4F4D\u89D2\u8272", 18) + ib("slide:1", "chevron-right", "\u4E0B\u4E00\u4F4D\u89D2\u8272", 18) : ""}</div>

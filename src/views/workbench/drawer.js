@@ -36,8 +36,19 @@ export function createWorkbenchDrawer(api) {
     return hostEl;
   }
 
+  function onWindowKeyDown(e) {
+    if (e.key === "Escape" && activeTab) {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+  }
+
   function close() {
     activeTab = "";
+    if (typeof window !== "undefined") {
+      window.removeEventListener?.("keydown", onWindowKeyDown, true);
+    }
     if (hostEl) hostEl.innerHTML = "";
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("fl-wb-open", false);
@@ -58,6 +69,10 @@ export function createWorkbenchDrawer(api) {
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("fl-wb-open", true);
     }
+    if (typeof window !== "undefined") {
+      window.removeEventListener?.("keydown", onWindowKeyDown, true);
+      window.addEventListener?.("keydown", onWindowKeyDown, true);
+    }
 
     el.innerHTML = `<div class="fl-wb-backdrop">
       <section class="fl-wb-drawer" role="dialog" aria-modal="true" aria-label="Folio 工作台">
@@ -73,15 +88,22 @@ export function createWorkbenchDrawer(api) {
     </div>`;
 
     const backdrop = el.querySelector(".fl-wb-backdrop");
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) close();
+    backdrop?.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        e.stopPropagation();
+        close();
+      }
     });
-    el.querySelector(".fl-wb-head").addEventListener("click", (e) => {
-      if (e.target.closest('[data-act="wb-close"]')) close();
+    el.querySelector(".fl-wb-head")?.addEventListener("click", (e) => {
+      if (e.target.closest('[data-act="wb-close"]')) {
+        e.stopPropagation();
+        close();
+      }
     });
-    el.querySelector(".fl-wb-tabs").addEventListener("click", (e) => {
+    el.querySelector(".fl-wb-tabs")?.addEventListener("click", (e) => {
       const target = e.target.closest("[data-act]");
       if (!target) return;
+      e.stopPropagation();
       const next = target.dataset.act.replace(/^wb-tab:/, "");
       if (next && next !== activeTab) open(next);
     });

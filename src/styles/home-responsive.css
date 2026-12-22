@@ -77,9 +77,8 @@
     letter-spacing: 0;
   }
   .fl-panorama {
-    background-size: auto 54%;
-    mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
-    opacity: 0.43;
+    background-size: auto 62%;
+    opacity: 0.12;
   }
   .fl-numbers {
     gap: 9px;
@@ -176,14 +175,11 @@
   }
 }
 .fl-halo {
-  opacity: 0.55;
-  background: radial-gradient(ellipse at 30% 40%, color-mix(in srgb, var(--fl-accent) 24%, transparent), transparent 68%);
+  opacity: 0.65;
+  background: radial-gradient(ellipse at 18% 28%, color-mix(in srgb, var(--fl-accent) 14%, transparent), transparent 65%);
 }
 .fl-panorama {
-  mask-image:
-    linear-gradient(90deg, transparent 47%, black 94%),
-    linear-gradient(180deg, transparent, #000 16%);
-  mask-composite: intersect;
+  opacity: 0.13;
 }
 .fl-body .fl-annual {
   padding-right: 54px;
@@ -211,9 +207,7 @@
 }
 @media (max-width: 740px) {
   .fl-panorama {
-    mask-image:
-      linear-gradient(90deg, transparent 34%, black 100%),
-      linear-gradient(180deg, transparent 46%, black 64%);
+    opacity: 0.12;
   }
   .fl-body .fl-annual {
     background-size: 100% auto;

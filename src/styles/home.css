@@ -127,32 +127,27 @@
 }
 .fl-halo {
   position: absolute;
-  left: -8%;
-  top: -22%;
-  width: 60%;
-  height: 120%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fl-accent) 26%, transparent), transparent 68%);
-  opacity: 0.6;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 18% 28%, color-mix(in srgb, var(--fl-accent) 14%, transparent), transparent 65%);
+  opacity: 0.7;
   z-index: -2;
   pointer-events: none;
-}
-.fl-halo img {
-  display: none;
 }
 .fl-panorama {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--fl-mark) right bottom/auto 100% no-repeat;
+  background: var(--fl-mark) right bottom / auto 100% no-repeat;
   mix-blend-mode: multiply;
-  opacity: 0.68;
-  mask-image: linear-gradient(90deg, transparent 42%, #000 87%);
+  opacity: 0.13;
   pointer-events: none;
 }
 [data-fl-dark="1"] .fl-panorama {
   mix-blend-mode: screen;
   filter: invert(1) hue-rotate(180deg);
-  opacity: 0.46;
+  opacity: 0.14;
 }
 .fl-herotop {
   margin-bottom: 18px;

@@ -120,8 +120,11 @@ test("reader exposes all controls and only current-save counts, details separate
   for (const action of [
     "go:1",
     "read:switch",
+    "wb:worldbook",
+    "wb:preset",
+    "wb:api",
+    "wb:persona",
     "read:toc",
-    "read:controls",
     "palette",
   ])
     assert.ok(content.includes('data-act="' + action + '"'));

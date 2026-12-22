@@ -6,8 +6,38 @@
 :host([data-fl-view="reading"]) .fl-body::before {
   display: none;
 }
-:host([data-fl-view="reading"]) :is(.fl-reading-bar, .fl-side, .fl-overlay) {
+:host([data-fl-view="reading"]) :is(.fl-reading-bar, .fl-side, .fl-overlay, .fl-wb-backdrop, .fl-wb-drawer) {
   pointer-events: auto;
+}
+.fl-reading-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.fl-body .fl-reading-tool {
+  height: 32px;
+  padding: 0 9px;
+  gap: 4px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--fl-soft);
+  color: var(--fl-text-primary);
+  border: 1px solid var(--fl-edge);
+}
+.fl-body .fl-reading-tool:hover {
+  color: var(--fl-accent);
+}
+@media (max-width: 740px) {
+  .fl-body .fl-reading-tool {
+    width: 32px;
+    padding: 0;
+  }
+  .fl-reading-tool > span {
+    display: none;
+  }
 }
 .fl-reading-bar {
   position: fixed;

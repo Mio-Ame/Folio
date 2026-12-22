@@ -255,9 +255,10 @@ export function createCovers({
   }
 
   function forget(img) {
-    const { observer, recover } = tracked.get(img);
+    const { observer, recover, onLoad } = tracked.get(img);
     observer?.unobserve?.(img);
     img.removeEventListener?.("error", recover);
+    if (onLoad) img.removeEventListener?.("load", onLoad);
     tracked.delete(img);
     visible.delete(img);
     for (const targets of pending.values()) targets.delete(img);
@@ -281,6 +282,9 @@ export function createCovers({
       if (tracked.has(img)) forget(img);
       const observer = observerFor(container);
       const thumb = img.getAttribute?.("src");
+      function onLoad() {
+        img.parentElement?.classList?.add?.("fl-img-ok");
+      }
       function recover() {
         // A revoked or unreadable Blob must never displace a working thumbnail.
         if (
@@ -291,12 +295,15 @@ export function createCovers({
           img.src = thumb;
         } else {
           // Reveal the book's initial if even the native thumbnail failed.
+          img.parentElement?.classList?.remove?.("fl-img-ok");
           img.removeAttribute("src");
         }
       }
-      tracked.set(img, { observer, container, recover });
+      tracked.set(img, { observer, container, recover, onLoad });
+      img.addEventListener?.("load", onLoad);
       img.addEventListener?.("error", recover);
-      if (thumb && img.complete && !img.naturalWidth) recover();
+      if (img.complete && img.naturalWidth > 0) onLoad();
+      else if (thumb && img.complete && !img.naturalWidth) recover();
       if (observer) observer.observe(img);
       else {
         visible.add(img);
