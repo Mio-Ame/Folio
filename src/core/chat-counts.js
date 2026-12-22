@@ -1,40 +1,20 @@
+import {
+  purifyText,
+  isCountableMessage,
+  countWords,
+  extractQuote,
+} from "./content-purifier.js";
+
 // One Han character or kana counts as one 字. In space-separated languages,
 // count words and numbers. Count the selected swipe, never the alternatives.
-const word =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{M}\p{N}])+/gu;
-
 export function plainText(input) {
-  if (typeof input !== "string") return "";
-  return input
-    .replace(
-      /[【\[]\s*(?:状态栏?|面板)开始\s*[】\]][\s\S]*?(?:[【\[]\s*(?:状态栏?|面板)结束\s*[】\]]|$)/g,
-      " ",
-    )
-    .replace(
-      /(?:\x60{3}|~~~)\s*(?:html?|css|js|javascript|typescript|tsx?|jsx|vue|xml|svg|json)\b[\s\S]*?(?:\x60{3}|~~~|$)/gi,
-      " ",
-    )
-    .replace(
-      /<(think|thinking|cot|reasoning|analysis|style|script|iframe|details|status[-_]?bar|status|table|pre|code|svg|head|html|template|updatevariable|variableupdate)\b[^<>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,
-      " ",
-    )
-    .replace(
-      /<(div|section|aside)\b[^<>]*(?:class|id)\s*=\s*["'][^"']*status[-_]?bar[^"']*["'][^<>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,
-      " ",
-    )
-    .replace(
-      /<!--[\s\S]*?(?:-->|$)|<!doctype[^<>]*>|<\/?[a-z][^<>]*>|!\[[^\]]*\]\([^)]*\)|&(?:nbsp|ensp|emsp);/gi,
-      " ",
-    )
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function lastLine(text) {
-  const tail = text.slice(-500);
-  const dialogue = tail.match(/“[^”]+”|「[^」]+」|『[^』]+』|"[^"]+"/g);
-  const sentence = tail.match(/[^。！？!?.]+[。！？!?.]*/g);
-  return (dialogue?.at(-1) || sentence?.at(-1) || tail).trim().slice(-150);
+  return purifyText(input, {
+    stripThink: true,
+    stripStatusBlocks: true,
+    stripCodeBlocks: true,
+    stripOoc: false,
+    stripMarkdown: false,
+  });
 }
 
 export function timestamp(value, ctx) {
@@ -45,18 +25,6 @@ export function timestamp(value, ctx) {
 
 function enabled(value) {
   return value === true || value === "true" || value === 1 || value === "1";
-}
-
-function hidden(row) {
-  return (
-    enabled(row.is_system) ||
-    enabled(row.hidden) ||
-    enabled(row.is_hidden) ||
-    enabled(row.isHidden) ||
-    enabled(row.extra?.hidden) ||
-    enabled(row.extra?.is_hidden) ||
-    enabled(row.extra?.isHidden)
-  );
 }
 
 function tokenNumber(value) {
@@ -79,7 +47,7 @@ export function createCounter() {
       if (typeof row?.mes !== "string") continue; // JSONL header
       const skip = first && excludeGreeting && !enabled(row.is_user);
       first = false;
-      if (skip || hidden(row)) continue;
+      if (skip || !isCountableMessage(row)) continue;
       const reasoning = typeof row.extra?.reasoning === "string" ? row.extra.reasoning : "";
       const native = tokenNumber(row.extra?.token_count) ?? tokenNumber(row.token_count);
       let entry = memo.get(row);
@@ -94,8 +62,8 @@ export function createCounter() {
           native,
           stale,
           swipe: row.swipe_id,
-          words: text.match(word)?.length || 0,
-          quote: lastLine(text),
+          words: countWords(text),
+          quote: extractQuote(row.mes, 150, { minSentenceLen: 0 }),
           fallback: null,
         };
         memo.set(row, entry);

@@ -5,6 +5,9 @@ import sprite from "./assets/icons-phosphor.svg";
 import { openDB } from "./core/db.js";
 import { createBridge } from "./core/st-bridge.js";
 import { settingsFor } from "./core/store.js";
+import { createTracker } from "./core/tracker.js";
+import { createDiagnostics } from "./core/diagnostics.js";
+import { installDiagBall } from "./adapters/diag-ball.js";
 import { installGuards } from "./adapters/guards.js";
 import { createCovers } from "./adapters/covers.js";
 import {
@@ -48,7 +51,9 @@ function updateSwitch(enabled) {
 function mount(host, root) {
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = new URL("./style.css", import.meta.url).href;
+  const cssUrl = new URL("./style.css", import.meta.url);
+  cssUrl.searchParams.set("v", "0.1.5-dev.1");
+  link.href = cssUrl.href;
   const ready = new Promise((resolve, reject) => {
     link.onload = resolve;
     link.onerror = () => reject(Error("样式加载失败，请检查扩展文件"));
@@ -64,6 +69,35 @@ function mount(host, root) {
 }
 function startUI(s) {
   const { host, root, settings, save, db, folders, signal } = s;
+  const tracker = (s.tracker = createTracker({ db, onUpdate: () => s.ui?.changed() }));
+  const diag = (s.diag = createDiagnostics({
+    version: "0.1.5-dev.1",
+    getEnv: () => {
+      const ctx = context();
+      return {
+        host: window.__TAURI_RUNNING__ ? "TauriTavern" : "SillyTavern",
+        hostVersion:
+          ctx?.version ||
+          ctx?.versionName ||
+          document.getElementById("version_display")?.textContent?.trim() ||
+          "unknown",
+        viewport: `${window.innerWidth}x${window.innerHeight}`,
+        mobileViewport: window.innerWidth < 1024,
+        renderPath: s.ui?.state.reading ? "reading" : "folio",
+        theme: settings.themeId || "paper",
+        material: settings.material || "liquid",
+      };
+    },
+    getCounts: () => ({
+      books: s.bridge?.books?.().length || 0,
+      folders: folders?.length || 0,
+    }),
+    getFlags: () => ({
+      enabled: Boolean(settings.enabled),
+      paged: settings.shelf?.paged !== false,
+      pageSize: settings.shelf?.pageSize ?? 24,
+    }),
+  }));
   const bridge = (s.bridge = createBridge({
     context,
     db,
@@ -107,10 +141,15 @@ function startUI(s) {
     covers,
     signal,
     notify,
+    tracker,
+    diag,
     stop: () => setEnabled(false),
     stageMode: installStage(signal, stageCss),
   });
+  window.__ST_FOLIO__.diag = diag;
+  installDiagBall({ diag, onRescan: () => s.ui?.draw?.(), notify, signal });
   s.ui.resume();
+  Promise.resolve(tracker.start()).catch(() => {});
   Promise.resolve(bridge.start()).catch((err) => notify(err.message));
 }
 async function setup(s) {
@@ -169,7 +208,7 @@ async function setup(s) {
   save();
   startUI(s);
   if (matches.some((x) => /(?:^|-)Pie-FontManager$/i.test(x)))
-    notify("已保留独立版 Pie-FontManager 的排版");
+    notify("已保留独立字体排版扩展的样式");
 }
 export function disable() {
   teardown();
@@ -184,6 +223,7 @@ function teardown() {
   clearTimeout(s.timer);
   clearTimeout(s.fallback);
   s.uninstall?.();
+  s.tracker?.destroy();
   s.bridge?.destroy();
   s.covers?.destroy();
   s.db?.close();
@@ -202,7 +242,7 @@ export function activate(immediate = false) {
   window.__ST_FOLIO__ = {
     disable: () => setEnabled(false),
     show: () => s.ui?.resume(),
-    version: "0.1.1",
+    version: "0.1.5-dev.1",
   };
   try {
     const ctx = context();

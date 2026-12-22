@@ -15,6 +15,7 @@ const parts = [
   "extension",
   "bookshelf",
   "reading",
+  "polish",
 ];
 const css = parts
   .map((x) => readFileSync("src/styles/" + x + ".css", "utf8"))

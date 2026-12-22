@@ -1,0 +1,153 @@
+/* Folio M1.5 UI polish: iOS left alignment, 3-tier material presets, single-column recent list,
+   bookshelf pagination, safe markdown, mobile safe-area & FAB avoidance. */
+:host([data-fl-view="reading"]) .fl-float {
+  display: none !important;
+}
+:host([data-fl-material="frosted"]) .fl-card,
+:host([data-fl-material="frosted"]) .fl-nav,
+:host([data-fl-material="frosted"]) .fl-sheet {
+  backdrop-filter: blur(9px) saturate(140%);
+  -webkit-backdrop-filter: blur(9px) saturate(140%);
+}
+:host([data-fl-material="paper"]) .fl-card,
+:host([data-fl-material="paper"]) .fl-nav,
+:host([data-fl-material="paper"]) .fl-sheet,
+:host([data-fl-material="paper"]) .fl-side {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--fl-bg-page);
+}
+.fl-body .fl-line,
+.fl-body .fl-person {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+}
+.fl-body .fl-line > .fl-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.fl-line-val {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.fl-list-card {
+  padding: 4px 14px;
+}
+.fl-list-card .fl-line + .fl-line {
+  border-top: 1px solid var(--fl-border-color);
+}
+.fl-info-card {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--fl-border-color);
+  background: color-mix(in srgb, var(--fl-bg-card) 82%, transparent);
+  display: flex;
+  align-items: center;
+}
+.fl-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+.fl-body .fl-recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--fl-border-color);
+  background: color-mix(in srgb, var(--fl-bg-card) 84%, transparent);
+}
+.fl-recent-cover {
+  width: 48px;
+  border-radius: 8px;
+  flex: none;
+}
+.fl-recent-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.fl-recent-excerpt {
+  font-size: 12.5px;
+  color: var(--fl-text-secondary);
+}
+.fl-plot-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.fl-pager {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--fl-border-color);
+  background: var(--fl-bg-card);
+  flex-wrap: wrap;
+}
+.fl-pager-jump {
+  width: 60px;
+  text-align: center;
+}
+.fl-pager-size {
+  width: auto;
+}
+.fl-md-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  line-height: 1.65;
+}
+.fl-md-h {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.fl-md-q {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--fl-accent);
+  background: var(--fl-soft);
+  border-radius: 6px;
+}
+.fl-md-ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.fl-hr {
+  border: 0;
+  border-top: 1px solid var(--fl-border-color);
+  margin: 8px 0;
+}
+.fl-dock-row .fl-line {
+  flex: 1 1 auto;
+}
+@media (max-width: 1023px) {
+  .fl-main {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+  .fl-stats-rows .fl-line {
+    padding-right: 54px;
+  }
+  .fl-body input[type="text"],
+  .fl-body input[type="search"],
+  .fl-body input[type="number"],
+  .fl-body textarea,
+  .fl-body select {
+    font-size: 16px;
+  }
+}

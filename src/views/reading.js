@@ -120,9 +120,9 @@ function controls(api) {
       entries
         .map(([key, sign, name, status]) =>
           line(
-            "native:" + key,
+            "qc:" + key,
             icon(sign) + name,
-            '<small class="fl-cut">' +
+            '<small class="fl-cut fl-line-val">' +
               esc(status || "查看") +
               "</small>" +
               icon("chevron-right", 16),
@@ -165,7 +165,7 @@ export async function readAction(api, value) {
   if (action === "switch")
     return api.sheet(
       "快捷切卡",
-      '<input class="fl-field" id="fl-quick-filter" type="search" placeholder="搜索角色、作者或存档" aria-label="搜索角色"><div id="fl-quick-results">' +
+      '<input class="fl-field" id="fl-quick-filter" type="search" spellcheck="false" placeholder="搜索角色、作者或存档" aria-label="搜索角色"><div id="fl-quick-results">' +
         quickRows(api, "") +
         "</div>",
     );

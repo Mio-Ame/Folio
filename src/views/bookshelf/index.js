@@ -4,6 +4,7 @@ import { mountCards, art, asset } from "./cards.js";
 import { bindDrag } from "./drag.js";
 import { createFolders } from "./folders.js";
 import { menu, header, options, settings, chooser } from "./settings.js";
+import { slicePage, renderPager } from "./pager.js";
 
 function search(state, books) {
   if (!state.search) return "";
@@ -12,7 +13,7 @@ function search(state, books) {
     .sort();
   return (
     `<div class="fl-row fl-search">${icon("search")}
-    <input type="search" id="fl-shelf-query" data-fl-shelf="query" aria-label="搜索角色、作者或存档" placeholder="角色、作者或存档" value="${esc(state.query)}">
+    <input type="search" id="fl-shelf-query" data-fl-shelf="query" spellcheck="false" aria-label="搜索角色、作者或存档" placeholder="角色、作者或存档" value="${esc(state.query)}">
     ${btn("shelf-tags", "标签" + icon("chevron-down", 14), state.tag ? "fl-on" : "")}</div>` +
     (state.tags
       ? `<div class="fl-row fl-scroll fl-tags">
@@ -82,10 +83,12 @@ export function createShelf(api) {
     selected: new Set(),
     batch: false,
     slide: 0,
+    page: 1,
   };
   const folders = createFolders(api, state);
   const unbind = bindDrag(api, state, folders.reorder);
   let list,
+    pageMeta = { items: [], page: 1, totalPages: 1, total: 0, pageSize: prefs.pageSize },
     cleanup,
     timer,
     busy = false;
@@ -94,7 +97,11 @@ export function createShelf(api) {
     const books = api.books(),
       meta = folders.meta(),
       here = folders.current();
-    list = filterBooks(books, state, meta.custom, here);
+    const full = filterBooks(books, state, meta.custom, here);
+    const size = prefs.paged ? prefs.pageSize : 0;
+    pageMeta = slicePage(full, state.page, size);
+    state.page = pageMeta.page;
+    list = pageMeta.items;
     const classes =
       prefs.view !== 2
         ? ""
@@ -110,13 +117,14 @@ export function createShelf(api) {
       stand(state, books, meta) +
       (state.batch
         ? batchBar(state, here, list)
-        : `<div class="fl-between fl-view"><span class="fl-muted">共 ${list.length} 张角色卡</span>
+        : `<div class="fl-between fl-view"><span class="fl-muted">共 ${full.length} 张角色卡</span>
         ${btn("shelf-settings", icon("sliders-horizontal", 18) + "书架设置")}</div>`) +
       (prefs.sort === 3 && !state.batch
         ? "<p class='fl-muted fl-hint'>长按拖动角色卡调整顺序</p>"
         : "") +
       (list.length
-        ? `<div class="fl-book-window ${classes}" style="--fl-radius:${prefs.radius}px;--fl-space:${prefs.gap}px;margin-inline:${prefs.view === 2 ? prefs.margin : 0}px"></div>`
+        ? `<div class="fl-book-window ${classes}" style="--fl-radius:${prefs.radius}px;--fl-space:${prefs.gap}px;margin-inline:${prefs.view === 2 ? prefs.margin : 0}px"></div>` +
+          (prefs.paged && full.length > 0 ? renderPager(pageMeta) : "")
         : `<div class="fl-card fl-col fl-muted">${
             !books.length
               ? "书架还是空的" +
@@ -179,7 +187,22 @@ export function createShelf(api) {
     const key = el.dataset.flShelf;
     if (key === "query") {
       state.query = el.value;
+      state.page = 1;
       refresh();
+    } else if (key === "pageSize") {
+      prefs.pageSize = Number(el.value) || 0;
+      prefs.paged = prefs.pageSize > 0;
+      state.page = 1;
+      api.save();
+      scroll.scrollTop = 0;
+      refresh();
+    } else if (key === "pageJump") {
+      const n = Math.max(1, Number(el.value) || 1);
+      if (n !== state.page) {
+        state.page = n;
+        scroll.scrollTop = 0;
+        refresh();
+      }
     } else if (el.type === "file" && el.files[0]) {
       const file = el.files[0];
       el.value = "";
@@ -251,12 +274,18 @@ export function createShelf(api) {
       }
       case "slide":
         return nextSlide(+value);
+      case "page":
+        state.page = Math.max(1, Number(value) || 1);
+        scroll.scrollTop = 0;
+        refresh();
+        return;
       case "search":
         state.search = !state.search;
         state.query = state.tag = "";
         state.tags = false;
+        state.page = 1;
         api.draw();
-        root.querySelector("#fl-shelf-query")?.focus();
+        if (window.innerWidth >= 1024) root.querySelector("#fl-shelf-query")?.focus();
         return;
       case "tags":
         state.tags = !state.tags;

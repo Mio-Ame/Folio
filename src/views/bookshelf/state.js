@@ -13,6 +13,8 @@ export const defaults = {
   gap: 12,
   margin: 0,
   lines: true,
+  paged: true,
+  pageSize: 24,
 };
 
 export const ranges = {
@@ -24,6 +26,7 @@ export const ranges = {
   radius: [0, 24],
   gap: [0, 32],
   margin: [0, 24],
+  pageSize: [0, 60],
 };
 
 export function preferences(stored) {
