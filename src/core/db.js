@@ -26,7 +26,8 @@ export async function openDB(scope) {
   if (typeof scope !== "string" || !scope.trim())
     throw new Error("缺少 Folio 账户标识");
   const connection = await new Promise((resolve, reject) => {
-    const request = indexedDB.open("FolioDB:" + scope, 1);
+    // WHY: Keep version >= 2 so devices previously upgraded to FolioDB v2 never hit VersionError on rollback.
+    const request = indexedDB.open("FolioDB:" + scope, 2);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
@@ -36,6 +37,7 @@ export async function openDB(scope) {
     request.onupgradeneeded = () => {
       const db = request.result;
       for (const [name, keyPath] of Object.entries(tables)) {
+        if (db.objectStoreNames.contains(name)) continue;
         const store = db.createObjectStore(name, { keyPath });
         if (name === "assets") store.createIndex("refCount", "refCount");
       }

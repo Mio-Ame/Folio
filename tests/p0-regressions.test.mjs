@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import "fake-indexeddb/auto";
+import { openDB } from "../src/core/db.js";
 import { installStage } from "../src/adapters/stage.js";
 import { dockTargets } from "../src/adapters/native.js";
 import { renderSafeMarkdown } from "../src/views/safe-markdown.js";
@@ -134,4 +136,27 @@ test("P0-10: slicePage paginates 12/24/36/48/60/all and clamps out-of-range page
   assert.equal(pAll.page, 1);
   assert.equal(pAll.totalPages, 1);
   assert.equal(pAll.items.length, 50);
+});
+
+test("DB version regression: openDB upgrades v1 and opens existing v2 without VersionError", async () => {
+  const scope = "ver-test-" + Date.now();
+  await new Promise((resolve, reject) => {
+    const req = indexedDB.open("FolioDB:" + scope, 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("assets", { keyPath: "hash" }).createIndex("refCount", "refCount");
+    };
+    req.onsuccess = () => {
+      req.result.close();
+      resolve();
+    };
+    req.onerror = () => reject(req.error);
+  });
+  const upgraded = await openDB(scope);
+  await upgraded.put("sessions", { id: "2026-12-22", ms: 60000, words: 100, chars: {} });
+  upgraded.close();
+
+  const reopened = await openDB(scope);
+  const row = await reopened.get("sessions", "2026-12-22");
+  assert.equal(row.words, 100);
+  reopened.close();
 });

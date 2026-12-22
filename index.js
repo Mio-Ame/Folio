@@ -542,7 +542,7 @@ async function openDB(scope) {
   if (typeof scope !== "string" || !scope.trim())
     throw new Error("\u7F3A\u5C11 Folio \u8D26\u6237\u6807\u8BC6");
   const connection = await new Promise((resolve, reject) => {
-    const request = indexedDB.open("FolioDB:" + scope, 1);
+    const request = indexedDB.open("FolioDB:" + scope, 2);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
@@ -552,6 +552,7 @@ async function openDB(scope) {
     request.onupgradeneeded = () => {
       const db = request.result;
       for (const [name, keyPath] of Object.entries(tables)) {
+        if (db.objectStoreNames.contains(name)) continue;
         const store = db.createObjectStore(name, { keyPath });
         if (name === "assets") store.createIndex("refCount", "refCount");
       }
